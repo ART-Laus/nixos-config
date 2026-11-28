@@ -78,7 +78,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ backend ] ++ lib.optional cfg.persistSelection pkgs.wl-clip-persist;
+    home.packages = [ backend pkgs.wtype ] ++ lib.optional cfg.persistSelection pkgs.wl-clip-persist;
 
     home.activation.verdantClipboardConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       install -d -m 700 "${config.xdg.configHome}/verdant-clipboard"

@@ -13,9 +13,15 @@ QtObject {
     property string confirmAction: ""
     property string toast: ""
     property int selectedId: 0
+    // Hyprland address of the window that had focus before the panel opened.
+    // Used to return focus and paste the restored selection back into it.
+    property string previousWindow: ""
+    property string previousApp: ""
+    property string lastPaste: ""
 
     signal opened()
     signal closed()
+    signal activateRequested(var id)
 
     function openOn(screen) {
         root.screenName = screen;

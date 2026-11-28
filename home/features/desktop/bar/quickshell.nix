@@ -32,6 +32,7 @@ let
   # Verdant Clipboard lives inside this Quickshell config — no second instance.
   clipboardShell = import ./../clipboard/frontend.nix { inherit pkgs; };
   clipboardCtl = "${import ./../clipboard/backend.nix { inherit pkgs; }}/bin/verdant-clipboard-ctl";
+  clipboardPasteTool = "${pkgs.wtype}/bin/wtype";
 
   scriptHubCommands = [
     "rofi-scripts"
@@ -165,6 +166,7 @@ let
         readonly property string notificationMkdir: "${pkgs.coreutils}/bin/mkdir"
 
         readonly property string clipboardCtl: "${clipboardCtl}"
+        readonly property string clipboardPasteTool: "${clipboardPasteTool}"
         readonly property string clipboardDataRoot: "${config.xdg.dataHome}/verdant-clipboard"
     }
   '';

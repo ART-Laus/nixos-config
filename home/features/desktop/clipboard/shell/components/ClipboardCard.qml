@@ -10,12 +10,13 @@ Rectangle {
     property string query: ""
     property bool selected: false
     property bool copied: false
-    property bool hovered: false
+    property bool actionHover: false
+    readonly property bool hovered: cardMouse.containsMouse || actionHover
 
-    signal activate(int id)
-    signal pin(int id, bool pinned)
-    signal remove(int id)
-    signal details(int id)
+    signal activate(var id)
+    signal pin(var id, bool pinned)
+    signal remove(var id)
+    signal details(var id)
 
     width: parent ? parent.width : 0
     height: ClipboardTheme.cardHeight
@@ -29,17 +30,7 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: ClipboardTheme.fast } }
     Behavior on border.color { ColorAnimation { duration: ClipboardTheme.fast } }
 
-    MouseArea {
-        id: cardMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        z: 1
-        onEntered: root.hovered = true
-        onExited: root.hovered = false
-        onClicked: root.activate(Number(root.entry.id))
-    }
-
-    // Left edge: quiet visual difference for pinned entries.
+    // Quiet visual difference for pinned entries.
     Rectangle {
         visible: !!root.entry.pinned
         anchors.left: parent.left
@@ -51,18 +42,19 @@ Rectangle {
         opacity: 0.65
     }
 
+    // Body never changes width when actions appear — the right gutter is
+    // permanently reserved, so hovering a card cannot reflow its text.
     Item {
+        id: body
         anchors.fill: parent
         anchors.leftMargin: 14
-        anchors.rightMargin: 12
+        anchors.rightMargin: 132
         anchors.topMargin: 9
         anchors.bottomMargin: 9
-        z: 2
 
         Column {
             anchors.left: parent.left
-            anchors.right: actionColumn.left
-            anchors.rightMargin: 10
+            anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
 
@@ -172,111 +164,86 @@ Rectangle {
                 }
             }
         }
+    }
 
-        Column {
-            id: actionColumn
+    // Fixed-size action buttons. They are siblings *above* cardMouse, so
+    // their own hit areas win without negative margins overlapping each other.
+    Column {
+        id: actionColumn
+        z: 6
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        anchors.verticalCenter: parent.verticalCenter
+        width: 116
+        spacing: 4
+
+        Text {
             anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
+            text: Format.relativeTime(root.entry.createdAt)
+            color: ClipboardTheme.muted
+            font.pixelSize: Theme.fontSize - 4
+            font.family: Theme.fontFamily
+        }
 
-            Text {
-                text: Format.relativeTime(root.entry.createdAt)
-                color: ClipboardTheme.muted
-                font.pixelSize: Theme.fontSize - 4
-                font.family: Theme.fontFamily
-                anchors.right: parent.right
-            }
+        Row {
+            id: actionRow
+            anchors.right: parent.right
+            spacing: 2
 
-            Row {
-                anchors.right: parent.right
-                spacing: 2
+            Repeater {
+                model: ["pin", "copy", "expand", "delete"]
 
-                Text {
-                    property bool actionHovered: pinArea.containsMouse
-                    text: root.entry.pinned ? "★" : "☆"
-                    color: actionHovered || root.entry.pinned ? ClipboardTheme.secondary : ClipboardTheme.muted
-                    font.pixelSize: Theme.fontSize
-                    font.family: Theme.fontFamily
-                    opacity: root.hovered || root.entry.pinned ? 1 : 0.35
+                delegate: Rectangle {
+                    readonly property string action: modelData
+                    readonly property bool focused: buttonMouse.containsMouse
+                    readonly property bool alwaysVisible: action === "pin" || action === "delete"
 
-                    Behavior on opacity { NumberAnimation { duration: ClipboardTheme.fast } }
-                    Behavior on color { ColorAnimation { duration: ClipboardTheme.fast } }
-
-                    MouseArea {
-                        id: pinArea
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        hoverEnabled: true
-                        z: 3
-                        onClicked: {
-                            mouse.accepted = true;
-                            root.pin(Number(root.entry.id), !root.entry.pinned);
-                        }
-                    }
-                }
-
-                Text {
-                    property bool actionHovered: copyArea.containsMouse
-                    visible: root.hovered
-                    text: "⧉"
-                    color: actionHovered ? ClipboardTheme.accent : ClipboardTheme.muted
-                    font.pixelSize: Theme.fontSize
-                    font.family: Theme.fontFamily
-
-                    MouseArea {
-                        id: copyArea
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        hoverEnabled: true
-                        z: 3
-                        onClicked: {
-                            mouse.accepted = true;
-                            root.activate(Number(root.entry.id));
-                        }
-                    }
-                }
-
-                Text {
-                    property bool actionHovered: expandArea.containsMouse
-                    visible: root.hovered
-                    text: "⤢"
-                    color: actionHovered ? ClipboardTheme.text : ClipboardTheme.muted
-                    font.pixelSize: Theme.fontSize
-                    font.family: Theme.fontFamily
-
-                    MouseArea {
-                        id: expandArea
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        hoverEnabled: true
-                        z: 3
-                        onClicked: {
-                            mouse.accepted = true;
-                            root.details(Number(root.entry.id));
-                        }
-                    }
-                }
-
-                Text {
-                    property bool actionHovered: deleteArea.containsMouse
-                    text: "×"
-                    color: actionHovered ? ClipboardTheme.emerald : ClipboardTheme.muted
-                    font.pixelSize: Theme.fontSize + 1
-                    font.family: Theme.fontFamily
-                    opacity: root.hovered ? 1 : 0.25
+                    width: 24
+                    height: 24
+                    radius: 6
+                    color: focused
+                        ? Qt.rgba(ClipboardTheme.cardHover.r, ClipboardTheme.cardHover.g, ClipboardTheme.cardHover.b, 0.95)
+                        : "transparent"
+                    opacity: alwaysVisible ? (action === "delete" ? 0.85 : 1) : (root.hovered ? 1 : 0.55)
 
                     Behavior on opacity { NumberAnimation { duration: ClipboardTheme.fast } }
                     Behavior on color { ColorAnimation { duration: ClipboardTheme.fast } }
 
+                    Text {
+                        anchors.centerIn: parent
+                        text: {
+                            if (action === "pin") return root.entry.pinned ? "★" : "☆";
+                            if (action === "copy") return "▣";
+                            if (action === "expand") return "↗";
+                            return "×";
+                        }
+                        color: {
+                            if (action === "pin") return focused || root.entry.pinned ? ClipboardTheme.secondary : ClipboardTheme.muted;
+                            if (action === "copy") return focused ? ClipboardTheme.accent : ClipboardTheme.muted;
+                            if (action === "expand") return focused ? ClipboardTheme.text : ClipboardTheme.muted;
+                            return focused ? ClipboardTheme.emerald : ClipboardTheme.muted;
+                        }
+                        font.pixelSize: action === "delete" ? Theme.fontSize + 2 : Theme.fontSize
+                        font.family: Theme.fontFamily
+                    }
+
                     MouseArea {
-                        id: deleteArea
+                        id: buttonMouse
                         anchors.fill: parent
-                        anchors.margins: -4
                         hoverEnabled: true
-                        z: 3
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: root.actionHover = true
+                        onExited: root.actionHover = false
                         onClicked: {
                             mouse.accepted = true;
-                            root.remove(Number(root.entry.id));
+                            if (action === "pin")
+                                root.pin(root.entry.id, !root.entry.pinned);
+                            else if (action === "copy")
+                                root.activate(root.entry.id);
+                            else if (action === "expand")
+                                root.details(root.entry.id);
+                            else
+                                root.remove(root.entry.id);
                         }
                     }
                 }
@@ -284,14 +251,23 @@ Rectangle {
         }
     }
 
-    // Immediate, quiet feedback: the card pulses at the same moment the
-    // restore command is sent (no artificial delay before copying).
+    // Whole-card click target, below the action buttons but above the body.
+    MouseArea {
+        id: cardMouse
+        z: 5
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.activate(root.entry.id)
+    }
+
+    // Immediate, quiet feedback while the restore command is in flight.
     Rectangle {
+        z: 4
         anchors.fill: parent
         radius: root.radius
         color: ClipboardTheme.accent
         opacity: root.copied ? 0.12 : 0
-        z: 4
 
         Behavior on opacity { NumberAnimation { duration: ClipboardTheme.normal } }
     }

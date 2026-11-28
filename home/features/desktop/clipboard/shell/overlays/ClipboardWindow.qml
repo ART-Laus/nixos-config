@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.config
 import qs.clipboard.core
@@ -16,6 +17,7 @@ PanelWindow {
     property bool active: ClipboardState.open && ClipboardState.screenName === screenName && screenName.length > 0
     property real progress: 0
     property var visibleEntries: []
+    property string pasteTarget: ""
 
     readonly property int panelWidth: Math.min(ClipboardTheme.maxWidth,
         Math.floor((targetScreen ? targetScreen.width : 1280) * ClipboardTheme.widthRatio))
@@ -95,6 +97,56 @@ PanelWindow {
         onTriggered: ClipboardState.toast = ""
     }
 
+    // --- restore → focus previous window → paste --------------------------
+    Timer {
+        id: refocusDelay
+        interval: 200
+        onTriggered: function () {
+            if (!pasteTarget)
+                return;
+            refocusProc.command = ["hyprctl", "dispatch", "focuswindow", "address:" + pasteTarget];
+            refocusProc.exec(refocusProc.command);
+        }
+    }
+
+    Process {
+        id: refocusProc
+        command: []
+        stdout: StdioCollector {
+            onStreamFinished: function () { pasteDelay.restart(); }
+        }
+        stderr: StdioCollector { }
+    }
+
+    Timer {
+        id: pasteDelay
+        interval: 140
+        onTriggered: function () {
+            var app = String(ClipboardState.previousApp || "");
+            // Terminals normally bind paste to Ctrl+Shift+V, while regular
+            // text fields use Ctrl+V. Detect the app we came from.
+            var terminal = /(alacritty|kitty|wezterm|ghostty|konsole|xterm|foot|tilix|terminology|gnome-terminal|xfce4-terminal)/.test(app);
+            var args = terminal
+                ? [Theme.clipboardPasteTool, "-M", "ctrl", "-M", "shift", "v"]
+                : [Theme.clipboardPasteTool, "-M", "ctrl", "v"];
+            ClipboardState.lastPaste = args.join(" ");
+            pasteProc.command = args;
+            pasteProc.exec(args);
+        }
+    }
+
+    Process {
+        id: pasteProc
+        command: []
+        stdout: StdioCollector { }
+        stderr: StdioCollector {
+            onStreamFinished: function () {
+                if (String(text || "").trim().length > 0)
+                    console.warn("Verdant Clipboard paste failed:", String(text).trim());
+            }
+        }
+    }
+
     function refreshVisible() {
         var query = String(ClipboardState.query || "").trim().toLowerCase();
         var tokens = query.split(/\s+/).filter(function (token) { return token.length > 0; });
@@ -153,8 +205,13 @@ PanelWindow {
         ClipboardState.selectedId = id;
         ClipboardState.copiedId = id;
         copiedTimer.restart();
+        pasteTarget = String(ClipboardState.previousWindow || "");
         ClipboardService.restore(id);
         ClipboardState.close();
+        // Restore first, then hand focus back and paste into the field the
+        // user was editing. No paste at all if we don't know the old window.
+        if (pasteTarget.length > 0)
+            refocusDelay.restart();
     }
 
     function deleteCurrent() {
@@ -558,6 +615,10 @@ PanelWindow {
         function onCategoryChanged() {
             win.refreshVisible();
             view.currentIndex = 0;
+        }
+        function onActivateRequested(id) {
+            if (win.active)
+                win.activate(id);
         }
     }
 }

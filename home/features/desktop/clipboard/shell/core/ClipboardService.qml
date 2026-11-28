@@ -12,6 +12,8 @@ QtObject {
     property int pausedFor: 0
     property bool backendOk: false
     property string lastError: ""
+    property string lastCommand: ""
+    property string lastResponse: ""
 
     property var queue: []
     property var pending: null
@@ -33,10 +35,18 @@ QtObject {
         if (root.pending || ctl.running || root.queue.length === 0)
             return;
         root.pending = root.queue.shift();
-        ctl.command = [Theme.clipboardCtl, root.pending.cmd].concat(root.pending.args);
+        // Process.command is a QStringList: never hand it raw JS numbers/bools.
+        var args = [];
+        for (var i = 0; i < root.pending.args.length; i++)
+            args.push(String(root.pending.args[i]));
+        ctl.command = [Theme.clipboardCtl, String(root.pending.cmd)].concat(args);
+        root.lastCommand = ctl.command.join(" ");
+        root.lastResponse = "";
         commandTimeout.restart();
-        ctl.running = false;
-        ctl.running = true;
+        // exec() replaces the command cleanly. Toggling `running` used to emit
+        // a stale empty stream from the previous process, which was then
+        // misread as a failed response for the new command.
+        ctl.exec(ctl.command);
     }
 
     function finish(text) {
@@ -45,9 +55,11 @@ QtObject {
         commandTimeout.stop();
         var job = root.pending;
         root.pending = null;
+        var raw = String(text || "");
+        root.lastResponse = raw.trim().split("\n")[0] || "";
         var res = { ok: false, error: "no response" };
         try {
-            var lines = String(text || "").split("\n");
+            var lines = raw.split("\n");
             for (var i = 0; i < lines.length; i++) {
                 if (lines[i].trim().length === 0)
                     continue;
@@ -60,6 +72,8 @@ QtObject {
         } catch (e) {
             res = { ok: false, error: "bad response" };
         }
+        if (res.ok === false)
+            console.warn("Verdant Clipboard command failed:", job.cmd, root.lastResponse);
         if (res.type === "list") {
             root.entries = res.entries || [];
             root.counts = res.counts || root.counts;
@@ -80,20 +94,23 @@ QtObject {
         root.commandFinished(String(job.cmd), res);
         if (job.callback)
             job.callback(res);
-        ctl.running = false;
         root.pump();
     }
 
-    function restore(id) {
-        root.send("restore", [id], function () { root.refresh(); });
+    function restore(id, callback) {
+        root.send("restore", [String(id)], function (res) {
+            root.refresh();
+            if (callback)
+                callback(res);
+        });
     }
 
     function pin(id, pinned) {
-        root.send("pin", [id, pinned ? "1" : "0"], function () { root.refresh(); });
+        root.send("pin", [String(id), pinned ? "1" : "0"], function () { root.refresh(); });
     }
 
     function remove(id) {
-        root.send("delete", [id], function () { root.refresh(); });
+        root.send("delete", [String(id)], function () { root.refresh(); });
     }
 
     function clearUnpinned(all) {
@@ -102,7 +119,7 @@ QtObject {
 
     function get(id) {
         root.detailEntry = null;
-        root.send("get", [id], function () { });
+        root.send("get", [String(id)], function () { });
     }
 
     function privacy(seconds) {

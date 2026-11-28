@@ -40,6 +40,18 @@ Scope {
             ClipboardState.setCategory(category);
         }
 
+        function activate(id: int): void {
+            ClipboardState.activateRequested(id);
+        }
+
+        function pin(id: int, pinned: bool): void {
+            ClipboardService.pin(id, pinned);
+        }
+
+        function remove(id: int): void {
+            ClipboardService.remove(id);
+        }
+
         function state(): string {
             return JSON.stringify({
                 revealed: ClipboardState.open,
@@ -49,7 +61,13 @@ Scope {
                 entries: ClipboardService.entries.length,
                 counts: ClipboardService.counts,
                 backendOk: ClipboardService.backendOk,
-                pausedFor: ClipboardService.pausedFor
+                pausedFor: ClipboardService.pausedFor,
+                previousWindow: ClipboardState.previousWindow,
+                previousApp: ClipboardState.previousApp,
+                lastPaste: ClipboardState.lastPaste,
+                lastCommand: ClipboardService.lastCommand,
+                lastResponse: ClipboardService.lastResponse,
+                lastError: ClipboardService.lastError
             });
         }
     }
@@ -68,6 +86,22 @@ Scope {
         onTriggered: function () { root.finishCursor(""); }
     }
 
+    // Remember where the user was typing before the panel grabbed focus.
+    Process {
+        id: activeWindowProc
+        command: ["hyprctl", "-j", "activewindow"]
+        stdout: StdioCollector {
+            onStreamFinished: function () { root.finishActiveWindow(text); }
+        }
+        stderr: StdioCollector { }
+    }
+
+    Timer {
+        id: activeWindowFallback
+        interval: 300
+        onTriggered: function () { root.finishActiveWindow(""); }
+    }
+
     Variants {
         model: Quickshell.screens
         delegate: Component {
@@ -77,9 +111,30 @@ Scope {
 
     function withCursorScreen(callback) {
         root.pendingCallback = callback;
+        activeWindowFallback.restart();
+        activeWindowProc.running = false;
+        activeWindowProc.running = true;
         cursorFallback.restart();
         cursorProc.running = false;
         cursorProc.running = true;
+    }
+
+    function finishActiveWindow(text) {
+        if (activeWindowFallback.running)
+            activeWindowFallback.stop();
+        var address = "";
+        var app = "";
+        try {
+            var info = JSON.parse(String(text || ""));
+            var cls = String(info.class || info.initialClass || "").toLowerCase();
+            app = cls;
+            if (cls.indexOf("quickshell") < 0)
+                address = String(info.address || "");
+        } catch (e) {
+            address = "";
+        }
+        ClipboardState.previousWindow = address === "0x0" ? "" : address;
+        ClipboardState.previousApp = app;
     }
 
     function finishCursor(text) {
