@@ -2,12 +2,45 @@
 # Настройка системы для работы с музыкальным проектом.
 # Не изменяет сам проект — всё на уровне системы.
 { config, pkgs, lib, ... }:
+let
+  orpheusArtwork = (import ../../../../scripts { inherit pkgs; }).orpheus-artwork;
+in
 {
   # Podman-сервисы (Navidrome, FileBrowser)
   imports = [
     ./podman.nix
     ./mounts/library.nix
+    ./photos.nix
   ];
+
+  # Автоматически подтягиваем обложки для свежеимпортированных альбомов,
+  # если импортёр не сохранил artwork в тегах/папке.
+  systemd.user.services.orpheus-artwork = {
+    Unit = {
+      Description = "Restore missing Orpheus album artwork";
+      After = [ "orpheus-library-mount.service" ];
+      Wants = [ "orpheus-library-mount.service" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${orpheusArtwork}/bin/orpheus-artwork";
+    };
+  };
+
+  systemd.user.timers.orpheus-artwork = {
+    Unit = {
+      Description = "Check Orpheus artwork every 30 minutes";
+    };
+    Timer = {
+      OnBootSec = "5min";
+      OnUnitActiveSec = "30min";
+      AccuracySec = "1min";
+      Unit = "orpheus-artwork.service";
+    };
+    Install = {
+      WantedBy = [ "timers.target" ];
+    };
+  };
 
   # Python venv для проекта
   home.file.".config/orpheus/setup-venv".text = ''
@@ -41,5 +74,10 @@
        source .venv/bin/activate
        orpheus import
        orpheus status
+
+    5. После импорта, если в Navidrome появились альбомы без обложек:
+       orpheus-artwork            # только недавно добавленные
+       orpheus-artwork --all      # все альбомы без artwork
+       orpheus-artwork --dry-run  # посмотреть, что нашлось, без записи
   '';
 }

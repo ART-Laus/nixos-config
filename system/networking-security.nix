@@ -9,6 +9,11 @@
   networking.firewall.enable = true;
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
+  # Rootless Podman publishes 80/443 for the private Orpheus gateway.
+  boot.kernel.sysctl = {
+    "net.ipv4.ip_unprivileged_port_start" = 0;
+  };
+
   # Time & locale — из старого system/configuration.nix
   time.timeZone = "Asia/Yekaterinburg";
   i18n.defaultLocale = "en_US.UTF-8";

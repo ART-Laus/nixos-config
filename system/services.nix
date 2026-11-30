@@ -96,4 +96,10 @@
     openFirewall = false;
     authKeyFile = if builtins.getEnv "TAILSCALE_AUTHKEY_FILE" == "" then null else builtins.toPath (builtins.getEnv "TAILSCALE_AUTHKEY_FILE");
   };
+  # Rootless Caddy container talks to tailscaled as uid 1000 (artlaus).
+  systemd.services.tailscaled.environment.TS_PERMIT_CERT_UID = "artlaus";
+  # Go 1.27 enables ML-KEM in TLS ClientHello by default. On this host's
+  # network path that ClientHello is silently dropped, which stalls ACME
+  # certificate issuance for the tailnet HTTPS certificate. Keep it disabled.
+  systemd.services.tailscaled.environment.GODEBUG = "tlsmlkem=0";
 }
