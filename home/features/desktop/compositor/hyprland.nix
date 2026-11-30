@@ -132,6 +132,7 @@ in
       bind = $mainMod, code:27, exec, rofi-scripts
       bind = $mainMod, V, exec, quickshell ipc -c bar call clipboard toggle
       bind = $mainMod, code:57, exec, io.github.alainm23.planify
+      bind = $mainMod, code:55, exec, keepassxc-vault
       bind = $mainMod, code:53, exec, qalculate-gtk
       bind = $mainMod, code:29, exec, alacritty -e yazi
       bind = , Print, exec, screenshot-save gui

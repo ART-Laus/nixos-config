@@ -14,5 +14,6 @@
     ./apps.nix
     ./file-manager
     ./orpheus/default.nix
+    ./password-manager
   ];
 }

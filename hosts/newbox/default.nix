@@ -12,6 +12,7 @@
     ../../system/boot-hardware.nix
     ../../system/networking-security.nix
     ../../system/services.nix
+    ../../system/password-manager.nix
     ../../system/virtualization.nix
     ../../system/packages.nix
     ../../system/printing.nix
@@ -22,6 +23,8 @@
 
   # Feature flags — единое место правды (см. docs/architecture.md §3)
   features.virtualization.enable = true;
+
+  artlaus.passwordManagerServe.enable = true;
 
   powerManagement.enable = false;
 
