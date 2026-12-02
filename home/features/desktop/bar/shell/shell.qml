@@ -6,10 +6,10 @@ import qs.appcenter
 import qs.clipboard
 import qs.components
 import qs.config
+import qs.filee
 import qs.music
 import qs.notifications
 import qs.popups
-import qs.scripthub
 import qs.widgets
 
 ShellRoot {
@@ -50,7 +50,6 @@ ShellRoot {
 
             Workspaces {}
             Battery {}
-            ScriptHubPill { id: scriptHubPill }
             NotificationPill { id: notificationPill }
         }
 
@@ -223,29 +222,6 @@ ShellRoot {
         }
 
         PopupWindow {
-            id: scriptHubPopup
-            implicitWidth: 620
-            implicitHeight: 580
-            color: "transparent"
-            grabFocus: true
-            surfaceFormat.opaque: false
-            visible: UIState.activePopup === "scriptHub"
-            anchor.item: scriptHubPill
-            anchor.edges: Edges.Top | Edges.Left
-            anchor.gravity: Edges.Bottom | Edges.Left
-            anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.FlipY
-            anchor.margins.top: 8
-            mask: Region { item: scriptHubContent; radius: Settings.popupRadius }
-            BackgroundEffect.blurRegion: Region { item: scriptHubContent; radius: Settings.popupRadius }
-            onClosed: UIState.close("scriptHub")
-
-            ScriptHubPopup {
-                id: scriptHubContent
-                anchors.fill: parent
-            }
-        }
-
-        PopupWindow {
             id: notificationPopup
             implicitWidth: 520
             implicitHeight: 620
@@ -276,4 +252,5 @@ ShellRoot {
 
     AppCenter {}
     Clipboard {}
+    FileeHub {}
 }

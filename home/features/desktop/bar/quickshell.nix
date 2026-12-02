@@ -34,82 +34,8 @@ let
   clipboardCtl = "${import ./../clipboard/backend.nix { inherit pkgs; }}/bin/verdant-clipboard-ctl";
   clipboardPasteTool = "${pkgs.wtype}/bin/wtype";
 
-  scriptHubCommands = [
-    "rofi-scripts"
-    "wallpaper"
-    "show-desktop"
-    "rofi-image"
-    "rofi-video"
-    "rofi-audio"
-    "camera-mirror"
-    "extract"
-    "archive"
-    "fileinfo"
-    "hashfile"
-    "share"
-    "doctor"
-    "nixcheck"
-    "make-qr"
-    "clip-ocr"
-    "tidy-downloads"
-    "img-resize"
-    "img-compress"
-    "vid2audio"
-    "vid2gif"
-    "pdf2text"
-    "batch-rename"
-    "find-duplicates"
-    "new-note"
-    "docker"
-    "docker-compose"
-  ];
+  fileeHub = import ./filee-hub { inherit config pkgs lib; };
 
-  scriptHubDiscover = pkgs.writeShellApplication {
-    name = "script-hub-discover";
-    runtimeInputs = [ pkgs.python3 ];
-    text = ''
-      exec ${pkgs.python3.interpreter} ${./scripts/script-hub-discover.py} "$@"
-    '';
-  };
-
-  scriptHubConfig = pkgs.writeText "script-hub-config.json" (builtins.toJSON {
-    roots = [
-      {
-        path = "${./../../../../scripts}";
-        label = "Config scripts";
-        recursive = true;
-        maxDepth = 1;
-      }
-      {
-        path = "${./scripts}";
-        label = "Bar scripts";
-        recursive = false;
-        maxDepth = 0;
-      }
-      {
-        path = "${config.xdg.dataHome}/../bin";
-        label = "Local bin";
-        recursive = true;
-        maxDepth = 1;
-      }
-      {
-        path = "${config.xdg.dataHome}";
-        label = "Local share";
-        recursive = false;
-        maxDepth = 0;
-      }
-      {
-        path = "${config.xdg.configHome}";
-        label = "Local config";
-        recursive = false;
-        maxDepth = 0;
-      }
-    ];
-    commands = map (name: { command = name; label = "Nix commands"; }) scriptHubCommands;
-    excluded = [ "/proc" "/sys" "/dev" ];
-  });
-
-  scriptHubDataRoot = "${config.xdg.dataHome}/quickshell/script-hub";
   notificationDataRoot = "${config.xdg.dataHome}/quickshell/notifications";
 
   themeQml = pkgs.writeText "Theme.qml" ''
@@ -149,16 +75,6 @@ let
         readonly property string processBackend: "${appCenterBackend}/bin/appcenter-process-monitor"
         readonly property string usagePath: "${appCenterUsagePath}"
 
-        readonly property string scriptHubDiscover: "${scriptHubDiscover}/bin/script-hub-discover"
-        readonly property string scriptHubConfigPath: "${scriptHubConfig}"
-        readonly property string scriptHubLocalConfigPath: "${config.xdg.configHome}/quickshell/script-hub/config.local.json"
-        readonly property string scriptHubDataRoot: "${scriptHubDataRoot}"
-        readonly property string scriptHubMetadataPath: scriptHubDataRoot + "/metadata.json"
-        readonly property string scriptHubStatePath: scriptHubDataRoot + "/state.json"
-        readonly property string scriptHubHistoryPath: scriptHubDataRoot + "/history.json"
-        readonly property string scriptHubMkdir: "${pkgs.coreutils}/bin/mkdir"
-        readonly property string scriptHubCp: "${pkgs.coreutils}/bin/cp"
-
         readonly property string notificationDataRoot: "${notificationDataRoot}"
         readonly property string notificationHistoryPath: notificationDataRoot + "/history.json"
         readonly property string notificationStatePath: notificationDataRoot + "/state.json"
@@ -168,6 +84,12 @@ let
         readonly property string clipboardCtl: "${clipboardCtl}"
         readonly property string clipboardPasteTool: "${clipboardPasteTool}"
         readonly property string clipboardDataRoot: "${config.xdg.dataHome}/verdant-clipboard"
+
+        // Filee — контекстное кольцо конвертаций для Thunar.
+        readonly property string fileeHubBackend: "${fileeHub.backend}/bin/filee-hub"
+        readonly property string fileeContextPath: "${fileeHub.contextPath}"
+        readonly property string fileeDownloads: "${config.home.homeDirectory}/Downloads"
+        readonly property string fileeHyprctl: "${pkgs.hyprland}/bin/hyprctl"
     }
   '';
 
@@ -201,16 +123,9 @@ lib.mkIf config.artlaus.desktop.bar.enable {
     networkmanager
     networkmanagerapplet
     hyprland
-    scriptHubDiscover
+    fileeHub.backend
+    fileeHub.open
   ];
-
-  home.activation.scriptHubData = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    mkdir -p "${scriptHubDataRoot}" "${config.xdg.configHome}/quickshell/script-hub"
-    [ -f "${scriptHubDataRoot}/metadata.json" ] || printf '%s\n' '{}' > "${scriptHubDataRoot}/metadata.json"
-    [ -f "${scriptHubDataRoot}/state.json" ] || printf '%s\n' '{"favorites":[],"recent":[],"usage":{}}' > "${scriptHubDataRoot}/state.json"
-    [ -f "${scriptHubDataRoot}/history.json" ] || printf '%s\n' '[]' > "${scriptHubDataRoot}/history.json"
-    [ -f "${config.xdg.configHome}/quickshell/script-hub/config.local.json" ] || printf '%s\n' '{}' > "${config.xdg.configHome}/quickshell/script-hub/config.local.json"
-  '';
 
   home.activation.notificationData = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mkdir -p "${notificationDataRoot}"

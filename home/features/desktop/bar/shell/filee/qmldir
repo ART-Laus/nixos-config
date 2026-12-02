@@ -1,0 +1,4 @@
+singleton FileeState 1.0 FileeState.qml
+DonutMenu 1.0 DonutMenu.qml
+FileeWindow 1.0 FileeWindow.qml
+FileeHub 1.0 FileeHub.qml

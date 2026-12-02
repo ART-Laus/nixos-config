@@ -1,6 +1,8 @@
 # actions.nix — Verdant custom actions для Thunar
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 let
+  fileeHub = import ../bar/filee-hub { inherit config pkgs lib; };
+
   actionScript = pkgs.writeShellScript "verdant-thunar-actions" ''
     set -eu
 
@@ -63,6 +65,22 @@ let
   uca = pkgs.writeText "verdant-thunar-uca.xml" ''
     <?xml version="1.0" encoding="UTF-8"?>
     <actions>
+      <action>
+        <icon>system-run</icon>
+        <name>Filee</name>
+        <unique-id>verdant-filee</unique-id>
+        <command>${fileeHub.open}/bin/filee-hub-open %F</command>
+        <description>Кольцо конвертаций Filee для выбранных файлов</description>
+        <range>1-64</range>
+        <patterns>*</patterns>
+        <startup-notify/>
+        <directories/>
+        <audio-files/>
+        <image-files/>
+        <other-files/>
+        <text-files/>
+        <video-files/>
+      </action>
       <action>
         <icon>utilities-terminal</icon>
         <name>Open Terminal Here</name>
