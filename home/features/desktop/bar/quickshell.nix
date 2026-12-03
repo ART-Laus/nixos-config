@@ -34,7 +34,7 @@ let
   clipboardCtl = "${import ./../clipboard/backend.nix { inherit pkgs; }}/bin/verdant-clipboard-ctl";
   clipboardPasteTool = "${pkgs.wtype}/bin/wtype";
 
-  fileeHub = import ./filee-hub { inherit config pkgs lib; };
+  orbisHub = import ./orbis-hub { inherit config pkgs lib; };
 
   notificationDataRoot = "${config.xdg.dataHome}/quickshell/notifications";
 
@@ -85,11 +85,11 @@ let
         readonly property string clipboardPasteTool: "${clipboardPasteTool}"
         readonly property string clipboardDataRoot: "${config.xdg.dataHome}/verdant-clipboard"
 
-        // Filee — контекстное кольцо конвертаций для Thunar.
-        readonly property string fileeHubBackend: "${fileeHub.backend}/bin/filee-hub"
-        readonly property string fileeContextPath: "${fileeHub.contextPath}"
-        readonly property string fileeDownloads: "${config.home.homeDirectory}/Downloads"
-        readonly property string fileeHyprctl: "${pkgs.hyprland}/bin/hyprctl"
+        // Orbis — контекстное кольцо конвертаций и скачивания для Thunar.
+        readonly property string orbisHubBackend: "${orbisHub.backend}/bin/orbis-hub"
+        readonly property string orbisContextPath: "${orbisHub.contextPath}"
+        readonly property string orbisDownloads: "${config.home.homeDirectory}/Downloads"
+        readonly property string orbisHyprctl: "${pkgs.hyprland}/bin/hyprctl"
     }
   '';
 
@@ -123,8 +123,8 @@ lib.mkIf config.artlaus.desktop.bar.enable {
     networkmanager
     networkmanagerapplet
     hyprland
-    fileeHub.backend
-    fileeHub.open
+    orbisHub.backend
+    orbisHub.open
   ];
 
   home.activation.notificationData = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

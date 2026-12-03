@@ -99,6 +99,11 @@
       "label": "Папки",
       "front": ["to-iso", "to-zip", "zip-all", "__download"],
       "back": []
+    },
+    "link": {
+      "label": "Ссылка",
+      "front": ["__download"],
+      "back": []
     }
   },
   "groups": {

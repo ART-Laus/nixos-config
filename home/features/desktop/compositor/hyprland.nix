@@ -1,8 +1,9 @@
 # home/features/desktop/compositor/hyprland.nix — Hyprland (Home Manager)
-{ theme, pkgs, ... }:
+{ theme, config, pkgs, lib, ... }:
 let
   toRgba = hex: "rgba(${builtins.substring 1 2 hex}${builtins.substring 3 2 hex}${builtins.substring 5 2 hex}ff)";
   c = theme.colors;
+  orbisHub = import ../bar/orbis-hub { inherit config pkgs lib; };
   hyprexpo = pkgs.callPackage "${pkgs.fetchFromGitHub {
     owner = "sandwichfarm";
     repo = "hyprexpo";
@@ -115,6 +116,10 @@ in
       bind = $mainMod ALT, Shift_L, hyprexpo:expo, toggle
       bind = SHIFT, Tab, exec, hyprctl switchxkblayout current next
       bind = $mainMod, Space, exec, quickshell ipc -c bar call appCenter toggle
+      # Orbis: Super+` (physical key left of 1; works on us/ru layouts).
+      # Absolute store path: the bind works even before the user profile is
+      # refreshed, and always points at the generation built with this config.
+      bind = $mainMod, code:49, exec, ${orbisHub.open}/bin/orbis-hub-open
       bind = $mainMod, Return, exec, alacritty
       bind = $mainMod, code:56, exec, firefox
       bind = $mainMod, code:28, exec, AyuGram

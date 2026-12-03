@@ -1,7 +1,7 @@
 # actions.nix — Verdant custom actions для Thunar
 { config, pkgs, lib, ... }:
 let
-  fileeHub = import ../bar/filee-hub { inherit config pkgs lib; };
+  orbisHub = import ../bar/orbis-hub { inherit config pkgs lib; };
 
   actionScript = pkgs.writeShellScript "verdant-thunar-actions" ''
     set -eu
@@ -67,10 +67,10 @@ let
     <actions>
       <action>
         <icon>system-run</icon>
-        <name>Filee</name>
-        <unique-id>verdant-filee</unique-id>
-        <command>${fileeHub.open}/bin/filee-hub-open %F</command>
-        <description>Кольцо конвертаций Filee для выбранных файлов</description>
+        <name>Orbis</name>
+        <unique-id>verdant-orbis</unique-id>
+        <command>${orbisHub.open}/bin/orbis-hub-open %F</command>
+        <description>Кольцо Orbis: конвертация и скачивание для выбранных файлов</description>
         <range>1-64</range>
         <patterns>*</patterns>
         <startup-notify/>

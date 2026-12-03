@@ -260,7 +260,7 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: 8
                 font.letterSpacing: 0.7
-                text: root.busy ? String(root.status === "cancelling" ? "ОТМЕНА" : "FILEE") : String(root.title || "")
+                text: root.busy ? String(root.status === "cancelling" ? "ОТМЕНА" : "ORBIS") : String(root.title || "")
             }
 
             Text {
@@ -276,7 +276,7 @@ Item {
                 text: {
                     if (root.busy) return Math.round(root.progress * 100) + "%";
                     if (root.hoveredItem) return String(root.hoveredItem.label || "");
-                    return String(root.title || "Filee");
+                    return String(root.title || "Orbis");
                 }
             }
 

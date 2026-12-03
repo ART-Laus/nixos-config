@@ -16,7 +16,7 @@ QtObject {
     property real screenHeight: 0
 
     property string profile: ""
-    property string title: "Filee"
+    property string title: "Orbis"
     property string summary: ""
     property var front: []
     property var back: []
@@ -48,7 +48,7 @@ QtObject {
     readonly property string centerTitle: group ? String(group.label || "Ещё") : title
     readonly property string centerSubtitle: group
         ? "Нажмите в центре, чтобы вернуться"
-        : (loading ? "Читаю каталог Filee…" : summary)
+        : (loading ? "Читаю каталог конвертаций…" : summary)
     readonly property string centerHint: {
         if (busy) return status === "cancelling" ? "Отмена…" : "Нажмите в центре, чтобы отменить";
         if (status === "done") return "Готово";
@@ -59,10 +59,10 @@ QtObject {
             ? "Колесо — другая сторона" : "Клик в центре — закрыть";
     }
 
-    property string backend: Theme.fileeHubBackend
-    property string contextPath: Theme.fileeContextPath
-    property string downloads: Theme.fileeDownloads
-    property string hyprctl: Theme.fileeHyprctl
+    property string backend: Theme.orbisHubBackend
+    property string contextPath: Theme.orbisContextPath
+    property string downloads: Theme.orbisDownloads
+    property string hyprctl: Theme.orbisHyprctl
 
     signal changed()
 
@@ -89,7 +89,7 @@ QtObject {
         screenWidth = Number(w) || 0;
         screenHeight = Number(h) || 0;
         profile = "";
-        title = "Filee";
+        title = "Orbis";
         summary = "";
         front = [];
         back = [];
@@ -157,7 +157,7 @@ QtObject {
             return;
         }
         profile = String(data.profile || "");
-        title = String(data.title || "Filee");
+        title = String(data.title || "Orbis");
         summary = String(data.summary || "");
         front = Array.isArray(data.front) ? data.front : [];
         back = Array.isArray(data.back) ? data.back : [];

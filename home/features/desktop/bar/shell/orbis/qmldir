@@ -1,0 +1,4 @@
+singleton OrbisState 1.0 OrbisState.qml
+DonutMenu 1.0 DonutMenu.qml
+OrbisWindow 1.0 OrbisWindow.qml
+OrbisHub 1.0 OrbisHub.qml

@@ -6,7 +6,7 @@ import qs.appcenter
 import qs.clipboard
 import qs.components
 import qs.config
-import qs.filee
+import qs.orbis
 import qs.music
 import qs.notifications
 import qs.popups
@@ -252,5 +252,5 @@ ShellRoot {
 
     AppCenter {}
     Clipboard {}
-    FileeHub {}
+    OrbisHub {}
 }

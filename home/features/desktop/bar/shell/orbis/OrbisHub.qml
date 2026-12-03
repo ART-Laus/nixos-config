@@ -2,58 +2,58 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
-import qs.filee
+import qs.orbis
 
-// Root of the Filee donut inside the single bar Quickshell instance.
-// Thunar opens it through `qs ipc -c bar call fileeHub open`; every monitor
-// gets a FileeWindow, but only the one under the cursor becomes active.
+// Root of the Orbis donut inside the single bar Quickshell instance.
+// Thunar opens it through `qs ipc -c bar call orbisHub open`; every monitor
+// gets an OrbisWindow, but only the one under the cursor becomes active.
 Scope {
     id: root
 
     property var pendingCallback: null
 
     IpcHandler {
-        target: "fileeHub"
+        target: "orbisHub"
 
         function open(): void {
             root.openAtCursor();
         }
 
         function close(): void {
-            FileeState.close();
+            OrbisState.close();
         }
 
         function toggle(): void {
-            if (FileeState.open)
-                FileeState.close();
+            if (OrbisState.open)
+                OrbisState.close();
             else
                 root.openAtCursor();
         }
 
         function refresh(): void {
-            if (FileeState.open)
-                FileeState.reload();
+            if (OrbisState.open)
+                OrbisState.reload();
         }
 
         function state(): string {
             return JSON.stringify({
-                open: FileeState.open,
-                screenName: FileeState.screenName,
-                profile: FileeState.profile,
-                face: FileeState.face,
-                busy: FileeState.busy,
-                status: FileeState.status,
-                progress: FileeState.progress,
-                hover: FileeState.hoverIndex,
-                actions: FileeState.actions.length,
-                notice: FileeState.notice
+                open: OrbisState.open,
+                screenName: OrbisState.screenName,
+                profile: OrbisState.profile,
+                face: OrbisState.face,
+                busy: OrbisState.busy,
+                status: OrbisState.status,
+                progress: OrbisState.progress,
+                hover: OrbisState.hoverIndex,
+                actions: OrbisState.actions.length,
+                notice: OrbisState.notice
             });
         }
     }
 
     Process {
         id: cursorProc
-        command: [FileeState.hyprctl, "cursorpos"]
+        command: [OrbisState.hyprctl, "cursorpos"]
         stdout: StdioCollector {
             onStreamFinished: function () { root.finishCursor(text); }
         }
@@ -70,7 +70,7 @@ Scope {
     Variants {
         model: Quickshell.screens
         delegate: Component {
-            FileeWindow { targetScreen: modelData }
+            OrbisWindow { targetScreen: modelData }
         }
     }
 
@@ -105,7 +105,7 @@ Scope {
         var sy = Number(screen.y) || 0;
         var localX = isFinite(x) ? x - sx : (Number(screen.width) || 0) / 2;
         var localY = isFinite(y) ? y - sy : (Number(screen.height) || 0) / 2;
-        FileeState.openOn(
+        OrbisState.openOn(
             String(screen.name || ""),
             localX,
             localY,

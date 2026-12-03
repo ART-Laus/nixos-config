@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""filee-hub backend.
+"""Orbis Hub backend.
 
-A small bridge between the Quickshell donut and Filee's own conversion engine
-(``filee-cli``).  Filee owns the conversion catalogue: profiles, presets and
-which targets fit a file come from the installed Filee release.  This module
-only builds the donut for the current Thunar selection, runs one preset and
-streams Filee's JSON events back to QML.
+A small bridge between the Orbis donut and the upstream conversion engine
+(``filee-cli``).  The engine owns the conversion catalogue: profiles, presets
+and which targets fit a file come from the installed release.  Orbis only
+builds the ring for the current selection, runs one preset and streams the
+engine's JSON events back to QML.
 
-The only actions that are not Filee presets are:
+The only actions that are not engine presets are:
   * ``__download`` — yt-dlp, best video+audio, into ~/Downloads;
-  * MP4/MOV/... → MP3 is Filee's own ``to-mp3`` preset.
+  * MP4/MOV/... → MP3 is the engine's own ``to-mp3`` preset.
 """
 
 from __future__ import annotations
@@ -32,14 +32,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROFILES = json.loads((HERE / "profiles.json").read_text(encoding="utf-8"))
 
-FILEE = os.environ.get("FILEE_CLI", "filee-cli")
+ENGINE = os.environ.get("FILEE_CLI", "filee-cli")
 YTDLP = os.environ.get("YTDLP", "yt-dlp")
 HYPRCTL = os.environ.get("HYPRCTL", "hyprctl")
 WLPASTE = os.environ.get("WLPASTE", "wl-paste")
 STATE_HOME = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
 CACHE_HOME = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-LOG_DIR = STATE_HOME / "filee-hub" / "logs"
-CACHE_FILE = CACHE_HOME / "filee-hub" / "catalog.json"
+LOG_DIR = STATE_HOME / "orbis-hub" / "logs"
+CACHE_FILE = CACHE_HOME / "orbis-hub" / "catalog.json"
 
 # Presets that work on a file without changing its container.  Filee's donut
 # offers them even when the target format is the source format.
@@ -131,11 +131,11 @@ def run_json(args: list[str], timeout: int = 30) -> dict | list | None:
 
 
 def load_catalog() -> dict:
-    """Filee's presets + formats, cached for a day.
+    """Engine presets + formats, cached per engine version.
 
-    The cache carries the Filee version so an upgrade invalidates it.
+    The cache carries the engine version so an upgrade invalidates it.
     """
-    version = run_json([FILEE, "version"])
+    version = run_json([ENGINE, "version"])
     version_text = (version.get("version") if isinstance(version, dict) else None) or ""
     if CACHE_FILE.exists():
         try:
@@ -145,8 +145,8 @@ def load_catalog() -> dict:
         except (OSError, json.JSONDecodeError):
             pass
 
-    presets = run_json([FILEE, "presets", "--json"]) or {}
-    formats = run_json([FILEE, "formats", "--json"]) or {}
+    presets = run_json([ENGINE, "presets", "--json"]) or {}
+    formats = run_json([ENGINE, "formats", "--json"]) or {}
     data = {
         "version": version_text,
         "presets": presets.get("presets", []) if isinstance(presets, dict) else [],
@@ -171,7 +171,7 @@ def format_index(catalog: dict) -> dict[str, dict]:
 def format_targets(ext: str, cache: dict[str, set[str]]) -> set[str]:
     if ext in cache:
         return cache[ext]
-    data = run_json([FILEE, "formats", ext, "--json"])
+    data = run_json([ENGINE, "formats", ext, "--json"])
     targets: set[str] = set()
     if isinstance(data, dict):
         targets = {str(t).lower() for t in data.get("targets", [])}
@@ -269,7 +269,7 @@ def focus_window() -> dict | None:
     }
 
 
-def write_context(path: Path, mode: str, files: list[str]) -> dict:
+def write_context(path: Path, mode: str, files: list[str], url: str = "") -> dict:
     entries = []
     for raw in files:
         path_obj = Path(raw).expanduser().resolve()
@@ -297,9 +297,126 @@ def write_context(path: Path, mode: str, files: list[str]) -> dict:
         "cursor": cursor_position(),
         "created": int(time.time()),
     }
+    if url:
+        context["url"] = url
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding="utf-8")
     return context
+
+
+def clipboard_text(mime: str = "") -> str:
+    """Read the Wayland clipboard, optionally a specific MIME type."""
+    args = [WLPASTE, "--no-newline"]
+    if mime:
+        args.extend(["--type", mime])
+    try:
+        proc = subprocess.run(
+            args,
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if proc.returncode != 0:
+        return ""
+    return proc.stdout or ""
+
+
+def paths_from_uri_list(text: str) -> list[str]:
+    """Local paths from a text/uri-list clipboard (Thunar's Ctrl+C)."""
+    result: list[str] = []
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parsed = urllib.parse.urlparse(line)
+        if parsed.scheme != "file":
+            continue
+        if parsed.netloc not in ("", "localhost"):
+            continue
+        path = Path(urllib.parse.unquote(parsed.path)).expanduser()
+        if path.exists():
+            result.append(str(path.resolve()))
+    return result
+
+
+def paths_from_plain(text: str) -> list[str]:
+    """Existing local paths from plain-text clipboard lines."""
+    result: list[str] = []
+    for raw in (text or "").splitlines():
+        line = raw.strip().strip('"').strip("'")
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("file://"):
+            parsed = urllib.parse.urlparse(line)
+            if parsed.netloc not in ("", "localhost"):
+                continue
+            line = urllib.parse.unquote(parsed.path)
+        path = Path(line).expanduser()
+        if path.exists():
+            result.append(str(path.resolve()))
+    return result
+
+
+def clipboard_paths() -> list[str]:
+    return (
+        paths_from_uri_list(clipboard_text("text/uri-list"))
+        or paths_from_plain(clipboard_text())
+    )
+
+
+def url_in_text(text: str) -> str:
+    match = URL_RE.search(text or "")
+    return match.group(0).rstrip(".,);]") if match else ""
+
+
+def quick_context(out: Path) -> int:
+    """Build the context for the global hotkey.
+
+    Wayland does not expose another application's file selection, so the
+    hotkey works with what it can read: files copied in Thunar (Ctrl+C), a
+    URL in the clipboard, or the most recent Thunar selection if it is still
+    fresh.  The mouse path through Thunar keeps using %F and needs none of
+    this.
+    """
+    paths = clipboard_paths()
+    if paths:
+        write_context(out, "quick", paths)
+        return 0
+    url = url_in_text(clipboard_text())
+    if url:
+        write_context(out, "quick", [], url=url)
+        return 0
+
+    try:
+        context = json.loads(out.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        context = {}
+    try:
+        age = time.time() - float(context.get("created") or 0)
+    except (TypeError, ValueError):
+        age = float("inf")
+    files = context.get("files") or []
+    existing = [
+        Path(str(entry["path"]))
+        for entry in files
+        if entry.get("path")
+    ]
+    valid = bool(context.get("url")) or (
+        bool(existing) and all(path.exists() for path in existing)
+    )
+    if 0 <= age <= 1800 and valid:
+        return 0
+
+    print(
+        "Нет файлов в буфере обмена и нет свежего выбора. "
+        "Выделите файлы в Thunar и нажмите Ctrl+C, скопируйте ссылку "
+        "или откройте меню правой кнопкой мыши.",
+        file=sys.stderr,
+    )
+    return 1
 
 
 def resolve_group(group_id: str, presets: dict[str, dict], allowed) -> list[dict]:
@@ -381,6 +498,7 @@ def query(context_path: Path) -> int:
     presets = {str(p.get("id")): p for p in catalog.get("presets", []) if p.get("id")}
     index = format_index(catalog)
     files = context.get("files", [])
+    context_url = str(context.get("url") or "").strip()
     targets_cache: dict[str, set[str]] = {}
 
     categories: set[str] = set()
@@ -401,7 +519,9 @@ def query(context_path: Path) -> int:
         file_targets = format_targets(ext, targets_cache) if ext else set()
         targets = file_targets if targets is None else (targets & file_targets)
 
-    if not files or (dirs and dirs == len(files)):
+    if context_url and not files:
+        profile_id = "link"
+    elif not files or (dirs and dirs == len(files)):
         profile_id = "folders"
     elif not categories:
         profile_id = "mixed"
@@ -441,15 +561,19 @@ def query(context_path: Path) -> int:
         noun = nouns[1]
     else:
         noun = nouns[2]
-    summary = f"{count} {noun}"
-    if total_size:
-        summary += f" · {human_size(total_size)}"
-    if dirs:
-        summary += f" · папок: {dirs}"
+    if profile_id == "link":
+        host = urllib.parse.urlparse(context_url).netloc
+        summary = "Ссылка" + (f" · {host}" if host else "")
+    else:
+        summary = f"{count} {noun}"
+        if total_size:
+            summary += f" · {human_size(total_size)}"
+        if dirs:
+            summary += f" · папок: {dirs}"
 
     result = {
         "profile": profile_id,
-        "title": profile.get("label", "Filee"),
+        "title": profile.get("label", "Orbis"),
         "summary": summary,
         "front": front,
         "back": back,
@@ -571,7 +695,7 @@ def run_preset(context_path: Path, preset_id: str) -> int:
 
     # Filee writes the finished report to stdout and progress/file events to
     # stderr (both only with --json).  Read the two pipes separately.
-    command = [FILEE, "convert", *paths, "--preset", preset_id, "--json"]
+    command = [ENGINE, "convert", *paths, "--preset", preset_id, "--json"]
     emit({"event": "start", "preset": preset_id, "files": paths, "command": command})
 
     started = time.time()
@@ -587,7 +711,7 @@ def run_preset(context_path: Path, preset_id: str) -> int:
             start_new_session=True,
         )
     except OSError as exc:
-        emit({"event": "error", "message": f"filee-cli не запустился: {exc}"})
+        emit({"event": "error", "message": f"Движок конвертации не запустился: {exc}"})
         return 1
 
     def cancel(_signum, _frame):
@@ -713,7 +837,7 @@ def run_preset(context_path: Path, preset_id: str) -> int:
         emit(
             {
                 "event": "error",
-                "message": "Filee завершился без итогового отчёта",
+                "message": "Движок завершился без итогового отчёта",
                 "code": proc.returncode,
                 "outputs": outputs,
                 "failures": failures,
@@ -736,12 +860,15 @@ def run_preset(context_path: Path, preset_id: str) -> int:
 
 
 def resolve_download_url(context_path: Path | None) -> str:
-    """Explicit URL, else a link inside the selection, else the clipboard."""
+    """Context URL, else a link inside the selection, else the clipboard."""
     if context_path is not None:
         try:
             context = json.loads(context_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             context = {}
+        direct = str(context.get("url") or "").strip()
+        if direct:
+            return direct
         for entry in context.get("files", []):
             raw = entry.get("path")
             if raw:
@@ -785,7 +912,7 @@ def download(url: str, target_dir: Path, context_path: Path | None = None) -> in
     except OSError as exc:
         emit({"event": "error", "message": f"Не удалось создать папку: {exc}"})
         return 1
-    temp_dir = Path(tempfile.mkdtemp(prefix="filee-hub-", dir=str(target_dir)))
+    temp_dir = Path(tempfile.mkdtemp(prefix="orbis-hub-", dir=str(target_dir)))
     command = [
         YTDLP,
         "--newline",
@@ -875,13 +1002,16 @@ def download(url: str, target_dir: Path, context_path: Path | None = None) -> in
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="filee-hub")
+    parser = argparse.ArgumentParser(prog="orbis-hub")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_context = sub.add_parser("context")
     p_context.add_argument("--out", required=True)
     p_context.add_argument("--mode", choices=("files", "system"), default="files")
     p_context.add_argument("paths", nargs="*")
+
+    p_quick = sub.add_parser("quick")
+    p_quick.add_argument("--out", required=True)
 
     p_query = sub.add_parser("query")
     p_query.add_argument("--context", required=True)
@@ -895,7 +1025,7 @@ def main(argv: list[str]) -> int:
     p_download.add_argument("--context", default="")
     p_download.add_argument(
         "--dir",
-        default=os.environ.get("FILEE_DOWNLOAD_DIR", str(Path.home() / "Downloads")),
+        default=os.environ.get("ORBIS_DOWNLOAD_DIR", str(Path.home() / "Downloads")),
     )
 
     p_catalog = sub.add_parser("catalog")
@@ -905,6 +1035,8 @@ def main(argv: list[str]) -> int:
     if args.command == "context":
         write_context(Path(args.out), args.mode, args.paths)
         return 0
+    if args.command == "quick":
+        return quick_context(Path(args.out))
     if args.command == "query":
         return query(Path(args.context))
     if args.command == "run":

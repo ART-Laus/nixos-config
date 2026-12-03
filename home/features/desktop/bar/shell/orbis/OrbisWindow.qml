@@ -14,15 +14,15 @@ PanelWindow {
     property real openProgress: 0
 
     readonly property string screenName: targetScreen ? String(targetScreen.name || "") : ""
-    readonly property bool active: FileeState.open
-        && FileeState.screenName === screenName && screenName.length > 0
+    readonly property bool active: OrbisState.open
+        && OrbisState.screenName === screenName && screenName.length > 0
     readonly property real screenW: targetScreen ? Number(targetScreen.width) || 1920 : 1920
     readonly property real screenH: targetScreen ? Number(targetScreen.height) || 1080 : 1080
     readonly property real edge: 8
     readonly property real menuX: Math.max(edge, Math.min(
-        FileeState.cursorX - menu.ringSize / 2, screenW - menu.ringSize - edge))
+        OrbisState.cursorX - menu.ringSize / 2, screenW - menu.ringSize - edge))
     readonly property real menuY: Math.max(edge, Math.min(
-        FileeState.cursorY - menu.ringSize / 2, screenH - menu.ringSize - edge))
+        OrbisState.cursorY - menu.ringSize / 2, screenH - menu.ringSize - edge))
 
     screen: targetScreen
     visible: win.active
@@ -40,13 +40,13 @@ PanelWindow {
     anchors.bottom: true
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "filee-hub"
+    WlrLayershell.namespace: "orbis-hub"
     WlrLayershell.keyboardFocus: win.active ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     HyprlandFocusGrab {
         active: win.active
         windows: [win]
-        onCleared: if (win.active) FileeState.close()
+        onCleared: if (win.active) OrbisState.close()
     }
 
     onActiveChanged: {
@@ -81,8 +81,8 @@ PanelWindow {
         anchors.fill: parent
         focus: win.active
         Keys.onEscapePressed: {
-            if (FileeState.busy) FileeState.cancel();
-            else FileeState.close();
+            if (OrbisState.busy) OrbisState.cancel();
+            else OrbisState.close();
         }
     }
 
@@ -97,7 +97,7 @@ PanelWindow {
             win.updateHover(mouse.x, mouse.y);
         }
         onWheel: function (wheel) {
-            if (wheel.angleDelta.y !== 0) FileeState.flip();
+            if (wheel.angleDelta.y !== 0) OrbisState.flip();
         }
     }
 
@@ -107,28 +107,28 @@ PanelWindow {
         y: win.menuY
         openProgress: win.openProgress
 
-        actions: FileeState.actions
-        hoverIndex: FileeState.hoverIndex
-        hoveredItem: FileeState.hoveredItem
-        face: FileeState.face
-        busy: FileeState.busy
-        status: FileeState.status
-        progress: FileeState.progress
-        title: FileeState.centerTitle
-        subtitle: FileeState.busy || FileeState.status !== "idle"
-            ? (FileeState.notice || FileeState.detail)
-            : FileeState.centerSubtitle
-        hint: FileeState.centerHint
+        actions: OrbisState.actions
+        hoverIndex: OrbisState.hoverIndex
+        hoveredItem: OrbisState.hoveredItem
+        face: OrbisState.face
+        busy: OrbisState.busy
+        status: OrbisState.status
+        progress: OrbisState.progress
+        title: OrbisState.centerTitle
+        subtitle: OrbisState.busy || OrbisState.status !== "idle"
+            ? (OrbisState.notice || OrbisState.detail)
+            : OrbisState.centerSubtitle
+        hint: OrbisState.centerHint
     }
 
     function updateHover(px, py) {
         if (!win.active) return;
-        if (FileeState.busy || FileeState.status !== "idle") {
-            FileeState.hoverIndex = -1;
+        if (OrbisState.busy || OrbisState.status !== "idle") {
+            OrbisState.hoverIndex = -1;
             return;
         }
         var hit = menu.hitTest(px - menu.x, py - menu.y);
-        FileeState.hoverIndex = hit.kind === "slice" ? hit.index : -1;
+        OrbisState.hoverIndex = hit.kind === "slice" ? hit.index : -1;
     }
 
     function handleClick(px, py, button) {
@@ -136,34 +136,34 @@ PanelWindow {
 
         var hit = menu.hitTest(px - menu.x, py - menu.y);
 
-        if (FileeState.busy || FileeState.status === "cancelling") {
+        if (OrbisState.busy || OrbisState.status === "cancelling") {
             // The menu is modal while a task runs: the centre cancels, and
             // clicking away (or Esc) dismisses it and cancels the task too.
-            if (hit.kind === "center" || FileeState.busy) FileeState.cancel();
+            if (hit.kind === "center" || OrbisState.busy) OrbisState.cancel();
             return;
         }
-        if (FileeState.status !== "idle") {
-            FileeState.close();
+        if (OrbisState.status !== "idle") {
+            OrbisState.close();
             return;
         }
         if (button === Qt.RightButton) {
-            FileeState.close();
+            OrbisState.close();
             return;
         }
         if (hit.kind === "center") {
-            if (FileeState.group) FileeState.backToRing();
-            else FileeState.close();
+            if (OrbisState.group) OrbisState.backToRing();
+            else OrbisState.close();
             return;
         }
         if (hit.kind === "outside") {
-            FileeState.close();
+            OrbisState.close();
             return;
         }
         if (hit.kind === "slice") {
             var item = menu.itemAt(hit.index);
             if (!item) return;
-            if (item.kind === "group") FileeState.enterGroup(item);
-            else FileeState.activate(item);
+            if (item.kind === "group") OrbisState.enterGroup(item);
+            else OrbisState.activate(item);
         }
     }
 }
