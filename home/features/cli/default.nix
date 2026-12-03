@@ -3,6 +3,7 @@
   imports = [
     ./shell/zsh.nix
     ./shell/starship.nix
+    ./nix.nix
     ./terminal/alacritty.nix
     ./terminal/kitty.nix
     ./git.nix

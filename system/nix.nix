@@ -6,16 +6,27 @@
       experimental-features = [ "nix-command" "flakes" ];
       auto-optimise-store = true;
       trusted-users = [ "root" "artlaus" ];
-      substituters = [
+
+      # mkForce: дефолт NixOS добавляет cache.nixos.org/ (со слэшем),
+      # из-за чего в /etc/nix/nix.conf получаются дубли и лишние ретраи.
+      substituters = lib.mkForce [
         "https://cache.nixos.org"
         "https://nix-community.cachix.org"
         "https://hyprland.cachix.org"
       ];
-      trusted-public-keys = [
+      trusted-public-keys = lib.mkForce [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       ];
+
+      # На нестабильных сетях cache.nixos.org может зависать на HTTP/2
+      # ("SETTINGS frame"/таймауты). Отключаем HTTP/2 и сокращаем таймауты,
+      # чтобы nix быстро уходил в fallback/local build вместо 5-минутных ретраев.
+      http2 = false;
+      "connect-timeout" = 5;
+      "stalled-download-timeout" = 30;
+      "download-attempts" = 2;
     };
 
     gc = {
