@@ -1,7 +1,7 @@
 { lib, ... }:
 let
   envText = lib.concatStringsSep "\n" [
-    "CARPPHEUS_NAVIDROME_URL=http://localhost:4533"
+    "CARPPHEUS_NAVIDROME_URL=http://127.0.0.1:4533/music/navidrome"
     "CARPPHEUS_NAVIDROME_USER="
     "CARPPHEUS_NAVIDROME_PASSWORD="
   ] + "\n";
