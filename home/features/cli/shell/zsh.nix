@@ -151,6 +151,13 @@ in
           docker = "podman";
           docker-compose = "podman-compose";
 
+          # --- Медиа и пароли ---
+          ndr = "podman restart orpheus-navidrome";
+          np = "sed -n 's/^CARPPHEUS_NAVIDROME_PASSWORD=//p' ${config.home.homeDirectory}/.config/carpheus/navidrome.env";
+          pwp = "passwords-sync push";
+          pwl = "passwords-sync pull";
+          kp = "keepassxc-vault";
+
           # --- NixOS / flake management ---
           rbs = "sudo nixos-rebuild switch --impure --flake ${flakeDir}";
           rbb = "sudo nixos-rebuild boot --impure --flake ${flakeDir}";
@@ -178,6 +185,7 @@ in
           br = "batch-rename";
           fdups = "find-duplicates";
           hf = "hashfile";
+          yd = "yoinks";
         };
 
       initContent = ''

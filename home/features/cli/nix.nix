@@ -6,11 +6,13 @@
 #
 # Возврат к бинарным кэшам для одной команды:
 #   nix --option substitute true --option http2 false <команда>
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   # HM проверяет сгенерированный nix.conf через `nix config show`, поэтому
-  # для непустого settings нужен явный пакет.
-  nix.package = pkgs.nix;
+  # для непустого settings нужен явный пакет. mkDefault нужен, чтобы при
+  # сборке NixOS home-manager как модуль мог подставить config.nix.package
+  # (иначе два определения nix.package конфликтуют при nixos-rebuild).
+  nix.package = lib.mkDefault pkgs.nix;
 
   nix.settings = {
     substitute = false;

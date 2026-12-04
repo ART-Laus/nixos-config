@@ -12,5 +12,6 @@
     ./fastfetch.nix
     ./neovim
     ./tools.nix
+    ./yoinks.nix
   ];
 }
