@@ -29,7 +29,7 @@ QtObject {
   property string backend: "unavailable"
   property string backendText: "Orpheus offline"
 
-  property string title: "Carpheus Music"
+  property string title: "Orpheus Music"
   property string artist: ""
   property string album: ""
   property string year: ""
@@ -143,7 +143,7 @@ QtObject {
     var state = data || {};
     root.updateBackend();
     var track = state.track || null;
-    root.title = track ? String(track.title || "Untitled") : "Carpheus Music";
+    root.title = track ? String(track.title || "Untitled") : "Orpheus Music";
     root.artist = track ? String(track.artist || "") : "";
     root.album = track ? String(track.album || "") : "";
     root.year = track && track.year ? String(track.year) : "";

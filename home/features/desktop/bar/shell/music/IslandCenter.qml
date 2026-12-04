@@ -55,7 +55,7 @@ Item {
   readonly property string mediaStatus:
     MusicState.status === "playing" ? "Playing"
       : MusicState.status === "paused" ? "Paused" : "Stopped"
-  readonly property string mediaTitle: MusicState.title || "Carpheus Music"
+  readonly property string mediaTitle: MusicState.title || "Orpheus Music"
   readonly property string mediaArtist: MusicState.artist || "Unknown artist"
   readonly property string mediaAlbum: MusicState.album || ""
   readonly property string mediaAlbumLine: {
@@ -377,7 +377,7 @@ Item {
 
       FadeText {
         visible: root.idleView
-        text: "Carpheus Music"
+        text: "Orpheus Music"
         color: root.text
         font.family: root.textFont
         font.weight: Font.DemiBold
