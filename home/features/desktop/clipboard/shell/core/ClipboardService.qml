@@ -14,6 +14,9 @@ QtObject {
     property string lastError: ""
     property string lastCommand: ""
     property string lastResponse: ""
+    property var emojiFavorites: []
+    property var kaomojiFavorites: []
+    property bool favoritesLoaded: false
 
     property var queue: []
     property var pending: null
@@ -21,6 +24,7 @@ QtObject {
     signal listChanged()
     signal commandFinished(string cmd, var response)
     signal entryReceived(var entry)
+    signal favoritesChanged(string name)
 
     function refresh() {
         root.send("list", [], function (res) { });
@@ -84,10 +88,20 @@ QtObject {
         } else if (res.type === "entry") {
             root.detailEntry = res.entry || null;
             root.entryReceived(root.detailEntry);
+        } else if (res.type === "favorites") {
+            var name = String(res.name || "emoji");
+            var values = Array.isArray(res.values) ? res.values.map(String) : [];
+            if (name === "kaomoji")
+                root.kaomojiFavorites = values;
+            else
+                root.emojiFavorites = values;
+            root.favoritesChanged(name);
         } else if (res.type === "status") {
             root.counts = res.counts || root.counts;
             root.pausedFor = Number(res.pausedFor) || 0;
             root.backendOk = !!res.ok;
+            if (res.ok)
+                root.loadFavorites();
         } else if (res.ok === false) {
             root.lastError = String(res.error || "error");
         }
@@ -120,6 +134,54 @@ QtObject {
     function get(id) {
         root.detailEntry = null;
         root.send("get", [String(id)], function () { });
+    }
+
+    function copyText(text, callback) {
+        root.send("copy", [String(text)], callback);
+    }
+
+    function loadFavorites() {
+        if (root.favoritesLoaded)
+            return;
+        root.favoritesLoaded = true;
+        root.send("favorites", ["emoji"], function (res) {
+            if (!res.ok)
+                root.favoritesLoaded = false;
+        });
+        root.send("favorites", ["kaomoji"], function (res) {
+            if (!res.ok)
+                root.favoritesLoaded = false;
+        });
+    }
+
+    function favoriteList(name) {
+        return name === "kaomoji" ? root.kaomojiFavorites : root.emojiFavorites;
+    }
+
+    function isFavorite(name, value) {
+        return (root.favoriteList(name) || []).indexOf(String(value)) >= 0;
+    }
+
+    function setFavoriteList(name, values) {
+        if (name === "kaomoji")
+            root.kaomojiFavorites = values;
+        else
+            root.emojiFavorites = values;
+        root.favoritesChanged(name);
+    }
+
+    function toggleFavorite(name, value) {
+        value = String(value);
+        var values = (root.favoriteList(name) || []).slice();
+        var index = values.indexOf(value);
+        var favorite = index < 0;
+        if (favorite)
+            values.push(value);
+        else
+            values.splice(index, 1);
+        // Update immediately; the backend response confirms the same order.
+        root.setFavoriteList(name, values);
+        root.send("favorite", [name, favorite ? "1" : "0", value], function () { });
     }
 
     function privacy(seconds) {
@@ -167,5 +229,6 @@ QtObject {
     Component.onCompleted: {
         internal.subscriber.running = true;
         root.send("status", [], function () { root.refresh(); });
+        root.loadFavorites();
     }
 }

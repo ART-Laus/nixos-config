@@ -84,6 +84,7 @@ let
         readonly property string clipboardCtl: "${clipboardCtl}"
         readonly property string clipboardPasteTool: "${clipboardPasteTool}"
         readonly property string clipboardDataRoot: "${config.xdg.dataHome}/verdant-clipboard"
+        readonly property string clipboardCatalogDir: "${clipboardShell}/catalogs"
 
         // Orbis — контекстное кольцо конвертаций и скачивания для Thunar.
         readonly property string orbisHubBackend: "${orbisHub.backend}/bin/orbis-hub"

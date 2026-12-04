@@ -25,7 +25,16 @@ QtObject {
     readonly property int cardHeight: 84
     readonly property int spacing: 8
 
+    readonly property int headerHeight: 58
+    readonly property int modeRowHeight: 44
+    readonly property int searchRowHeight: 48
+    readonly property int categoryRowHeight: 40
+    readonly property int footerHeight: 30
+    readonly property int emojiCellHeight: 74
+    readonly property int kaomojiCellHeight: 64
+
     readonly property int fast: 110
     readonly property int normal: 200
     readonly property string monoFont: Theme.fontFamily
+    readonly property string emojiFont: "Noto Color Emoji"
 }

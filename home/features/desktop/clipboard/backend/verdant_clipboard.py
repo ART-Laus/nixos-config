@@ -289,6 +289,40 @@ class Store:
             (key, str(value)),
         )
 
+    def favorites(self, name):
+        """Ordered list of favorite emoji/kaomoji strings.
+
+        Stored as compact JSON in the existing settings table so it is atomic,
+        Unicode-safe and independent from clipboard history entries.
+        """
+        raw = self.setting(f"favorites:{name}", "[]")
+        try:
+            values = json.loads(raw)
+        except (TypeError, ValueError):
+            return []
+        if not isinstance(values, list):
+            return []
+        result = []
+        for value in values:
+            value = str(value)
+            if value and value not in result:
+                result.append(value)
+        return result
+
+    def set_favorite(self, name, value, favorite):
+        values = self.favorites(name)
+        value = str(value)
+        if favorite:
+            if value and value not in values:
+                values.append(value)
+        else:
+            values = [item for item in values if item != value]
+        self.set_setting(
+            f"favorites:{name}",
+            json.dumps(values, ensure_ascii=False, separators=(",", ":")),
+        )
+        return values
+
     def entry_dict(self, row, full=False):
         thumb = row["thumb_path"] or ""
         item = {
@@ -674,6 +708,18 @@ class Daemon:
             if cmd == "restore":
                 self.restore(request.get("id", 0))
                 return {"ok": True, "type": "restored"}
+            if cmd == "copy":
+                text = str(request.get("text", ""))
+                self.copy_text(text)
+                return {"ok": True, "type": "copied", "bytes": len(text.encode("utf-8"))}
+            if cmd == "favorites":
+                name = str(request.get("name", "emoji"))
+                return {"ok": True, "type": "favorites", "name": name, "values": self.store.favorites(name)}
+            if cmd == "favorite":
+                name = str(request.get("name", "emoji"))
+                value = str(request.get("value", ""))
+                values = self.store.set_favorite(name, value, bool(request.get("favorite")))
+                return {"ok": True, "type": "favorites", "name": name, "values": values}
             if cmd == "pin":
                 self.store.conn.execute("UPDATE entries SET pinned=? WHERE id=?", (1 if request.get("pinned") else 0, int(request.get("id", 0))))
                 self.notify()
@@ -882,10 +928,37 @@ class Daemon:
             pass
         self.notify()
 
+    def copy_text(self, text):
+        """Put an arbitrary Unicode string on the clipboard.
 
-# ---------------------------------------------------------------------------
-# capture helper / ctl
-# ---------------------------------------------------------------------------
+        Used by the Emoji/Kaomoji modes. The hash is remembered so the watcher
+        does not immediately insert the same value into clipboard history.
+        """
+        data = str(text).encode("utf-8")
+        mime = "text/plain;charset=utf-8"
+        sha = hashlib.sha256(data).hexdigest()
+        now = int(time.time())
+        self.last_hash, self.last_created = sha, now
+        self._terminate(self.anchor)
+        self.anchor = None
+        try:
+            subprocess.run(
+                [self.wl_copy, "-t", mime], input=data, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5
+            )
+            if self.config.get("persistRestore"):
+                self.anchor = subprocess.Popen(
+                    [self.wl_copy, "-f", "-t", mime],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                if self.anchor.stdin:
+                    self.anchor.stdin.write(data)
+                    self.anchor.stdin.close()
+        except (OSError, subprocess.SubprocessError):
+            pass
+        self.notify()
+
 
 def active_app():
     try:
@@ -996,6 +1069,15 @@ def cmd_ctl(argv):
             request["pinned"] = len(argv) > 2 and argv[2].lower() not in ("0", "false", "off", "unpin")
     elif cmd == "clear":
         request["all"] = len(argv) > 1 and argv[1] in ("all", "--all")
+    elif cmd == "copy":
+        request["text"] = argv[1] if len(argv) > 1 else ""
+    elif cmd == "favorites":
+        request["name"] = argv[1] if len(argv) > 1 else "emoji"
+    elif cmd == "favorite":
+        request["name"] = argv[1] if len(argv) > 1 else "emoji"
+        flag = argv[2].lower() if len(argv) > 2 else "1"
+        request["favorite"] = flag not in ("0", "false", "off", "remove", "unfavorite")
+        request["value"] = argv[3] if len(argv) > 3 else ""
     elif cmd == "privacy":
         if argv[1:] and argv[1] == "pause":
             request["pause"] = True

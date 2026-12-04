@@ -26,6 +26,9 @@ Rectangle {
         ? Qt.rgba(ClipboardTheme.secondary.r, ClipboardTheme.secondary.g, ClipboardTheme.secondary.b, 0.45)
         : selected ? Qt.rgba(ClipboardTheme.accent.r, ClipboardTheme.accent.g, ClipboardTheme.accent.b, 0.42) : ClipboardTheme.border
     border.width: 1
+    // Text is explicitly line-limited below. Clipping is the final guard so a
+    // pathological string can never paint over the next card.
+    clip: true
 
     Behavior on color { ColorAnimation { duration: ClipboardTheme.fast } }
     Behavior on border.color { ColorAnimation { duration: ClipboardTheme.fast } }
@@ -51,6 +54,7 @@ Rectangle {
         anchors.rightMargin: 132
         anchors.topMargin: 9
         anchors.bottomMargin: 9
+        clip: true
 
         Column {
             anchors.left: parent.left
@@ -95,6 +99,7 @@ Rectangle {
                     font.pixelSize: Theme.fontSize - 4
                     font.family: Theme.fontFamily
                     anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, body.width - 150)
                     elide: Text.ElideRight
                 }
             }
@@ -140,8 +145,10 @@ Rectangle {
                     anchors.leftMargin: root.entry.kind === "color" ? 10 : 0
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Format.highlight(String(root.entry.preview || ""), root.query)
-                    textFormat: Text.RichText
+                    // Plain text is intentional: maximumLineCount/elide are not
+                    // honoured for RichText in Qt Quick, which previously made
+                    // long highlighted previews overflow into neighbouring cards.
+                    text: String(root.entry.preview || "")
                     color: ClipboardTheme.text
                     font.pixelSize: Theme.fontSize - 1
                     font.family: root.entry.kind === "code" || root.entry.kind === "json"
@@ -150,6 +157,7 @@ Rectangle {
                     maximumLineCount: 2
                     elide: Text.ElideRight
                     lineHeight: 1.05
+                    clip: true
                 }
 
                 Text {

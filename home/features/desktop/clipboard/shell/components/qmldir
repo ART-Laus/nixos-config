@@ -1,7 +1,10 @@
 module qs.clipboard.components
 SearchField 1.0 SearchField.qml
 CategoryTab 1.0 CategoryTab.qml
+ModeTab 1.0 ModeTab.qml
 ClipboardCard 1.0 ClipboardCard.qml
+EmojiGrid 1.0 EmojiGrid.qml
+KaomojiGrid 1.0 KaomojiGrid.qml
 SectionHeader 1.0 SectionHeader.qml
 ConfirmDialog 1.0 ConfirmDialog.qml
 DetailView 1.0 DetailView.qml

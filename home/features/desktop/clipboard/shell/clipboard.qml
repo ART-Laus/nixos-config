@@ -33,7 +33,11 @@ Scope {
         }
 
         function search(text: string): void {
-            ClipboardState.query = text;
+            ClipboardState.setQuery(text);
+        }
+
+        function setMode(mode: string): void {
+            ClipboardState.setMode(mode);
         }
 
         function setCategory(category: string): void {
