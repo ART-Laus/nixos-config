@@ -11,8 +11,8 @@ pkgs.writeShellScriptBin "new-note" ''
     exit 1
   fi
 
-  # Define the notes directory and the ideas sub-directory
-  NOTES_DIR="/mnt/c/Users/user/Documents/ALN"
+  # Obsidian vault path; override with ALN_VAULT when it moves.
+  NOTES_DIR="''${ALN_VAULT:-$HOME/Documents/ALN}"
   IDEAS_DIR="$NOTES_DIR/00 - Ideas"
 
   # Create the directories if they don't exist
