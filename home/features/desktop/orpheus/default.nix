@@ -11,6 +11,7 @@ in
     ./podman.nix
     ./mounts/library.nix
     ./photos.nix
+    ./nextcloud.nix
   ];
 
   # Автоматически подтягиваем обложки для свежеимпортированных альбомов,

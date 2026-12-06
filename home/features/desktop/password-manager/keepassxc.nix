@@ -11,7 +11,7 @@ let
     runtimeDir="$XDG_RUNTIME_DIR"
     if [ -z "$runtimeDir" ]; then runtimeDir="/run/user/$(id -u)"; fi
     rm -f "$runtimeDir/org.keepassxc.KeePassXC.BrowserServer" "$runtimeDir/app/org.keepassxc.KeePassXC/org.keepassxc.KeePassXC.BrowserServer"
-    exec ${pkgs.keepassxc}/bin/keepassxc ${lib.escapeShellArg vault}
+    exec ${pkgs.keepassxc}/bin/keepassxc "$@" ${lib.escapeShellArg vault}
   '';
   # Home Manager пока не ставит Firefox native messaging manifest сам.
   # Ставим его явно: иначе KeePassXC-Browser показывает "Cannot connect".
@@ -59,7 +59,9 @@ in
       source = browserManifest;
     };
 
-    # Запуск через Rofi/.desktop и отдельную клавишу — без фонового демона.
+    # KeePassXC стартует свёрнутым вместе с графической сессией: он же
+    # предоставляет org.freedesktop.secrets (FdoSecrets) для Nextcloud и
+    # других приложений. База разблокируется пользователем один раз за сеанс.
     xdg.desktopEntries."keepassxc-vault" = {
       name = "KeePassXC (Passwords)";
       genericName = "Password manager";
@@ -75,5 +77,26 @@ in
       curl
       launcher
     ];
+
+    # Автозапуск нужен не для браузерной интеграции, а чтобы
+    # org.freedesktop.secrets был доступен клиентам (Nextcloud desktop).
+    # --minimized оставляет окно в трее; при первом обращении KeePassXC
+    # попросит пароль базы.
+    systemd.user.services.keepassxc = {
+      Unit = {
+        Description = "KeePassXC (Secret Service provider)";
+        After = [ "graphical-session.target" ];
+        Wants = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Service = {
+        ExecStart = "${launcher}/bin/keepassxc-vault --minimized";
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
+      Install = {
+        WantedBy = [ "graphical-session.target" ];
+      };
+    };
   };
 }
