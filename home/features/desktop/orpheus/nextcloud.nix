@@ -436,7 +436,7 @@ in
 
     Первичная настройка (уже выполнена):
       podman exec -u 33 orpheus-nextcloud-app php occ background:cron
-      podman exec -u 33 orpheus-nextcloud-app php occ user:setting artlaus files quota "60 GB"
+      podman exec -u 33 orpheus-nextcloud-app php occ user:setting artlaus files quota "100 GB"
 
     Обновление (осознанно, с дампом БД и каталога config):
       1. Остановить cron и app: podman stop orpheus-nextcloud-cron orpheus-nextcloud-app
