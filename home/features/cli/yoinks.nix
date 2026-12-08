@@ -1,8 +1,8 @@
 # home/features/cli/yoinks.nix — yoinks (npm) + системные yt-dlp/ffmpeg
 #
-# Пакета yoinks в nixpkgs нет, а собирать его через buildNpmPackage сейчас
-# нельзя: в home-manager nix.conf стоит substitute = false, а cache.nixos.org
-# недоступен, поэтому prefetch-npm-deps (Rust) пришлось бы собирать из исходников.
+# Пакета yoinks в nixpkgs нет. Вместо buildNpmPackage (который тянет
+# prefetch-npm-deps и увеличивает замыкание) npm-пакет ставится в XDG-data
+# при первом запуске.
 #
 # Вместо этого команда yoinks — тонкая Nix-обёртка: node/yt-dlp/ffmpeg берутся
 # из store, а сам npm-пакет один раз ставится в XDG-data при первом запуске.
