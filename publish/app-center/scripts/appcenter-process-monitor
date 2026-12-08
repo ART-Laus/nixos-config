@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run the App Center process backend without Nix.
+# Requires Python 3 with psutil available in the environment.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+exec python3 "$root/backend/process_monitor.py" "$@"

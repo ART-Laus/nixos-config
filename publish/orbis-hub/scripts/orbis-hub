@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run the Orbis Hub backend without Nix.
+# FILEE_CLI must point at a Filee CLI 2.5.0 installation.
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export FILEE_CLI="${FILEE_CLI:-filee-cli}"
+export YTDLP="${YTDLP:-yt-dlp}"
+export HYPRCTL="${HYPRCTL:-hyprctl}"
+export WLPASTE="${WLPASTE:-wl-paste}"
+exec python3 "$root/hub/backend.py" "$@"
