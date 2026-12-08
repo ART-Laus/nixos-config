@@ -945,11 +945,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796705723,
-        "narHash": "sha256-+Wvs2H0TcbWI7eMcb+MxCttwgd6GSU5wSJzntZlY66M=",
+        "lastModified": 1796705871,
+        "narHash": "sha256-rFUANXH04gen5M404F5U4KV+E8JU5TIQTenKvy0NAYo=",
         "owner": "ART-Laus",
         "repo": "-Project_Orpheus",
-        "rev": "01a70b2157cd3b7b011697b354f39e0d149b2b3a",
+        "rev": "f9f7b45836de1c31ef13ffe567f648a886cd0c54",
         "type": "github"
       },
       "original": {
