@@ -1454,6 +1454,20 @@ git push
 
 ## 13. Этап 11 — Project Orpheus (опционально)
 
+> **Актуально с декабря 2026.** Исходники, NixOS-модули и конфиги ecosystem
+> живут в отдельном репозитории `~/Orpheus` (GitHub `ART-Laus/-Project_Orpheus`).
+> `nixos-config` подключает его как flake input:
+>
+> ```nix
+> inputs.orpheus.url = "git+file:///home/artlaus/Orpheus";
+> # home/features/desktop/default.nix:
+> inputs.orpheus.homeManagerModules.default
+> ```
+>
+> Модули: `~/Orpheus/nix/services` и `~/Orpheus/nix/daemon`. Пути
+> `home/features/desktop/orpheus` ниже — исторические и в репозитории больше
+> не существуют.
+
 Музыкальная система: Navidrome (веб-сервер музыки) + FileBrowser (веб-файловый менеджер)
 в Docker, плюс библиотека, примонтированная по SMB с другого компьютера.
 

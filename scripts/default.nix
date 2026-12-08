@@ -12,15 +12,6 @@ let
     builtins.replaceStrings [ (builtins.head (builtins.split "\n" text)) ] [ "" ] text;
 in
 {
-  # Восстановление обложек для альбомов, которые Navidrome пометил как без art
-  orpheus-artwork = pkgs.writeShellApplication {
-    name = "orpheus-artwork";
-    runtimeInputs = with pkgs; [ python3 curl ffmpeg ];
-    text = ''
-      exec python3 ${./orpheus-artwork.py} "$@"
-    '';
-  };
-
   # ── Старые скрипты ──
   rofi-scripts = pkgs.writeShellApplication {
     name = "rofi-scripts";

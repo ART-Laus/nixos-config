@@ -153,7 +153,7 @@ in
 
           # --- Медиа и пароли ---
           ndr = "podman restart orpheus-navidrome";
-          np = "sed -n 's/^CARPPHEUS_NAVIDROME_PASSWORD=//p' ${config.home.homeDirectory}/.config/carpheus/navidrome.env";
+          np = "sed -nE 's/^(ORPHEUS|CARPPHEUS)_NAVIDROME_PASSWORD=//p' ${config.home.homeDirectory}/.config/orpheus/daemon/navidrome.env";
           pwp = "passwords-sync push";
           pwl = "passwords-sync pull";
           kp = "keepassxc-vault";

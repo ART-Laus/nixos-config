@@ -15,6 +15,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Project Orpheus: services, daemon, ecosystem configs and the home page.
+    # The project lives in its own public repository; the system only imports
+    # the Home Manager module.
+    orpheus = {
+      url = "github:ART-Laus/-Project_Orpheus";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Discovery tools — flake-based packages
     nixard.url = "github:manelinux/nixard";
     verynix.url = "github:mipmip/verynix";

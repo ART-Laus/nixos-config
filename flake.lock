@@ -938,6 +938,26 @@
         "type": "github"
       }
     },
+    "orpheus": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796705723,
+        "narHash": "sha256-+Wvs2H0TcbWI7eMcb+MxCttwgd6GSU5wSJzntZlY66M=",
+        "owner": "ART-Laus",
+        "repo": "-Project_Orpheus",
+        "rev": "01a70b2157cd3b7b011697b354f39e0d149b2b3a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ART-Laus",
+        "repo": "-Project_Orpheus",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -971,6 +991,7 @@
         "nixpkgs": "nixpkgs_6",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixy": "nixy",
+        "orpheus": "orpheus",
         "super-comma": "super-comma",
         "verynix": "verynix"
       }
