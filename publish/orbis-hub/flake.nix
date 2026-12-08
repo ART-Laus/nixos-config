@@ -74,6 +74,14 @@
         libreoffice
       ];
 
+      # backend.py reads profiles.json relative to __file__, so both have to
+      # live in the same store directory.
+      backendSrc = pkgs: pkgs.runCommand "orbis-hub-src" { } ''
+        mkdir -p $out
+        cp ${./hub/backend.py} $out/backend.py
+        cp ${./hub/profiles.json} $out/profiles.json
+      '';
+
       backendFor = pkgs: pkgs.writeShellApplication {
         name = "orbis-hub";
         runtimeInputs = runtimeFor pkgs;
@@ -83,7 +91,7 @@
           export HYPRCTL="${pkgs.hyprland}/bin/hyprctl"
           export WLPASTE="${pkgs.wl-clipboard}/bin/wl-paste"
           export ORBIS_DOWNLOAD_DIR="''${ORBIS_DOWNLOAD_DIR:-$HOME/Downloads}"
-          exec ${pkgs.python3.interpreter} ${./hub/backend.py} "$@"
+          exec ${pkgs.python3.interpreter} ${backendSrc pkgs}/backend.py "$@"
         '';
       };
 
