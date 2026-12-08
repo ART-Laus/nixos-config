@@ -41,17 +41,21 @@ quickshell -p .
 ```
 
 The demo host only mounts the `AppCenter` scope. Hover the bottom edge of the
-screen to reveal the panel, or call it through IPC using the config name
-Quickshell reports for the directory.
+screen to reveal the panel, or call the `appCenter` IPC target:
+
+```sh
+# from the checkout
+qs ipc -p . call appCenter toggle
+
+# if the checkout is installed as ~/.config/quickshell/app-center
+qs ipc -c app-center call appCenter toggle
+```
 
 Typical Hyprland binding:
 
 ```ini
 bind = SUPER, A, exec, qs ipc -c app-center call appCenter toggle
 ```
-
-(Use the same name you pass to `quickshell -c`; with `-p .` it is the directory
-name.)
 
 ## Configuration
 

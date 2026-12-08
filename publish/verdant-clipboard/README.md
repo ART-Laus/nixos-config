@@ -48,11 +48,12 @@ quickshell -p .
 Reveal the panel with the `clipboard` IPC target:
 
 ```sh
+# from the checkout
+qs ipc -p . call clipboard toggle
+
+# if the checkout is installed as ~/.config/quickshell/verdant-clipboard
 qs ipc -c verdant-clipboard call clipboard toggle
 ```
-
-(`verdant-clipboard` is the directory name; use whatever name you launch
-Quickshell with.)
 
 ## Configuration
 
