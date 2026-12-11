@@ -613,6 +613,26 @@
         "type": "github"
       }
     },
+    "keyweave": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796966217,
+        "narHash": "sha256-W93tYbXDWCxXrnmQ6YB4BIPw4iLLVg5DkyVRl9pNK9w=",
+        "owner": "ART-Laus",
+        "repo": "keyweave",
+        "rev": "0ee193f23d7a16ca20eb7fbe4279b70c1dcff44b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ART-Laus",
+        "repo": "keyweave",
+        "type": "github"
+      }
+    },
     "kinestra": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -985,6 +1005,7 @@
         "anima": "anima",
         "home-manager": "home-manager",
         "hyprland": "hyprland",
+        "keyweave": "keyweave",
         "niux": "niux",
         "nix-bonsai": "nix-bonsai",
         "nixard": "nixard",

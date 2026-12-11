@@ -31,9 +31,15 @@
     nixy.url = "github:yusukeshib/nixy";
     niux.url = "github:sayavc/niux";
     nix-bonsai.url = "github:0xatrilla/nix-bonsai";
+
+    # KeyWeave — layout-aware text conversion (derivative of WKLS).
+    keyweave = {
+      url = "github:ART-Laus/keyweave";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, hyprland, nixard, verynix, anima, super-comma, nixy, niux, nix-bonsai, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, hyprland, nixard, verynix, anima, super-comma, nixy, niux, nix-bonsai, keyweave, ... }@inputs:
     let
       system = "x86_64-linux";
       username = "artlaus";
