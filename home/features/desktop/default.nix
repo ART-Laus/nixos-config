@@ -10,6 +10,7 @@
     ./bar/default.nix
     ./clipboard/default.nix
     ./keyweave
+    ./vocalinux
     ./launcher/rofi.nix
     # Quickshell owns org.freedesktop.Notifications; dunst must not run too.
     ./udiskie.nix

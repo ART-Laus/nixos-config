@@ -37,9 +37,16 @@
       url = "github:ART-Laus/keyweave";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # VocaLinux — local offline voice dictation (whisper.cpp, Wayland/X11).
+    # Pinned to a release tag; update intentionally after reviewing changelog.
+    vocalinux = {
+      url = "github:VocaHQ/vocalinux/v0.19.0";
+      # Do not follow nixpkgs: upstream flake is tested against nixos-unstable.
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, hyprland, nixard, verynix, anima, super-comma, nixy, niux, nix-bonsai, keyweave, ... }@inputs:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, hyprland, nixard, verynix, anima, super-comma, nixy, niux, nix-bonsai, keyweave, vocalinux, ... }@inputs:
     let
       system = "x86_64-linux";
       username = "artlaus";
@@ -90,6 +97,29 @@
           specialArgs = specialArgs;
           modules = [
             ./hosts/newbox/default.nix
+
+            # VocaLinux — официальный NixOS-модуль (пакет + uinput для ydotool).
+            inputs.vocalinux.nixosModules.vocalinux
+            ({ pkgs, ... }: {
+              programs.vocalinux = {
+                enable = true;
+                # Патч только цветов оверлея под палитру Verdant (#001a0d/#66FF99/#C4A0FF).
+                # Логика не меняется; при обновлении upstream --replace-fail явно покажет,
+                # если строки изменились.
+                package = inputs.vocalinux.packages.${pkgs.stdenv.hostPlatform.system}.vocalinux.overrideAttrs (old: {
+                  postPatch = (old.postPatch or "") + ''
+                    if [ -f src/vocalinux/ui/dictation_overlay.py ]; then
+                      substituteInPlace src/vocalinux/ui/dictation_overlay.py \
+                        --replace-fail '(0.18, 0.76, 0.45),  # #2ec273' '(0.40, 1.0, 0.60),  # #66FF99 Verdant listening' \
+                        --replace-fail '(0.95, 0.65, 0.15),  # #f2a626' '(0.769, 0.627, 1.0),  # #C4A0FF Verdant processing'
+                    fi
+                  '';
+                });
+              };
+              # ydotool fallback использует /dev/uinput (группа uinput создаётся hardware.uinput).
+              # Встроенный evdev hotkey в нашей конфигурации отключён, поэтому группа input не нужна.
+              users.users.${username}.extraGroups = [ "uinput" ];
+            })
 
             # Home Manager как NixOS модуль (новый путь: home/)
             home-manager.nixosModules.home-manager
