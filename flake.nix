@@ -19,7 +19,9 @@
     # The project lives in its own public repository; the system only imports
     # the Home Manager module.
     orpheus = {
-      url = "github:ART-Laus/-Project_Orpheus";
+      # Feature branch with Mood Radio; switch back to the default branch after
+      # it is merged and verified.
+      url = "github:ART-Laus/-Project_Orpheus/feature/mood-radio";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

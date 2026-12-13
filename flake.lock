@@ -981,15 +981,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796706018,
-        "narHash": "sha256-JnoDX4yzLmElqb3dPjS/ixEXVGT+WPMxJOmF7OJC4aE=",
+        "lastModified": 1797125117,
+        "narHash": "sha256-f3XT8klA5vRoLxQLefrQjvBKy5hLuO4Oh79Gc1p+EIk=",
         "owner": "ART-Laus",
         "repo": "-Project_Orpheus",
-        "rev": "499ccd183b01e2a63159c1a1e0d402949702ed35",
+        "rev": "ddb198ec957273063f3e516d9ea11ebea5ed2090",
         "type": "github"
       },
       "original": {
         "owner": "ART-Laus",
+        "ref": "feature/mood-radio",
         "repo": "-Project_Orpheus",
         "type": "github"
       }
