@@ -532,6 +532,7 @@ QtObject {
 
   function queueRemove(index) { root.client.queueRemove(Number(index)); }
   function queueMove(from, to) { root.client.queueMove(Number(from), Number(to)); }
+  function queuePlay(index) { root.client.queuePlay(Number(index)); }
   function queueClear() { root.client.queueClear(); }
   function shuffleQueue() { root.client.queueShuffle(); }
 

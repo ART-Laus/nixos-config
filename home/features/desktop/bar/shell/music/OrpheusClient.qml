@@ -126,6 +126,9 @@ QtObject {
   function queueMove(from, to, success, error) {
     return call("queueMove", { from: Number(from), to: Number(to) }, success, error);
   }
+  function queuePlay(index, success, error) {
+    return call("queuePlay", { index: Number(index) }, success, error);
+  }
   function queueClear(success, error) { return call("queueClear", {}, success, error); }
   function queueShuffle(success, error) { return call("queueShuffle", {}, success, error); }
   function togglePlay(success, error) { return call("togglePlay", {}, success, error); }

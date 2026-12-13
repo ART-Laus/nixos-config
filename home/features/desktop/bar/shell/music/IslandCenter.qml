@@ -820,6 +820,7 @@ Item {
                 subtitle: modelData.artist || ""
                 badge: (modelData._src === "radio" ? "◈ " : "") + (modelData.duration ? root.formatTime(modelData.duration) : "")
                 active: modelData.id && MusicState.currentSongId && String(modelData.id) === String(MusicState.currentSongId)
+                onActivated: MusicState.queuePlay(index)
                 onRemove: MusicState.queueRemove(modelData && modelData.__index !== undefined ? modelData.__index : index)
                 onMoveUp: { if (index > 0) MusicState.queueMove(index, index - 1); }
                 onMoveDown: { if (index < ListView.view.count - 1) MusicState.queueMove(index, index + 1); }
@@ -1850,6 +1851,7 @@ Item {
     property string subtitle: ""
     property string badge: ""
     property bool active: false
+    signal activated()
     signal remove()
     signal moveUp()
     signal moveDown()
@@ -1909,12 +1911,15 @@ Item {
     }
     MouseArea {
       id: queueHit
-      z: 1
+      // Keep the hit area below the row buttons: their clicks must win, while
+      // empty space in the row selects and plays the track.
+      z: -1
       anchors.fill: parent
       hoverEnabled: true
       acceptedButtons: Qt.LeftButton | Qt.RightButton
       onClicked: mouse => {
-        if (mouse.button === Qt.RightButton) queueMenu.popup(mouseX, mouseY);
+        if (mouse.button === Qt.LeftButton) queueRow.activated();
+        else queueMenu.popup(mouseX, mouseY);
       }
     }
   }
