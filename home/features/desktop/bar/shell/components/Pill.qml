@@ -32,6 +32,10 @@ Rectangle {
         id: contentRow
         anchors.centerIn: parent
         spacing: root.spacing
+        // Above the full-pill MouseArea so interactive children (tray icons,
+        // workspace dots) receive their own clicks; plain text still lets the
+        // background area handle hover and clicks.
+        z: 1
     }
 
     Item {
