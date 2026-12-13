@@ -612,6 +612,26 @@ class Daemon:
         except OSError:
             pass
 
+    @staticmethod
+    def _send_all(conn, payload, timeout=10.0):
+        """Write the whole response even if it exceeds the socket buffer.
+
+        Client sockets stay non-blocking for reads, but a single sendall() on a
+        non-blocking socket raises EAGAIN for large responses (for example a
+        full clipboard history listing) and truncates the JSON. Temporarily
+        switch to a blocking send with a timeout instead.
+        """
+        conn.setblocking(True)
+        try:
+            conn.settimeout(timeout)
+            conn.sendall(payload)
+        finally:
+            try:
+                conn.settimeout(None)
+                conn.setblocking(False)
+            except OSError:
+                pass
+
     def _accept(self, server):
         conn, _ = server.accept()
         creds = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
@@ -652,7 +672,7 @@ class Daemon:
         response = self.dispatch(request, conn)
         payload = json.dumps(response, ensure_ascii=False).encode("utf-8") + b"\n"
         try:
-            conn.sendall(payload)
+            self._send_all(conn, payload)
         except OSError:
             self._close_conn(conn)
             return
