@@ -349,6 +349,20 @@ Item {
           opacity: 0.55
           scale: 1.04
         }
+
+        Rectangle {
+          anchors.right: parent.right
+          anchors.top: parent.top
+          anchors.rightMargin: -2
+          anchors.topMargin: -2
+          width: 8
+          height: 8
+          radius: 4
+          color: root.accent
+          border.width: 1
+          border.color: root.islandFill
+          visible: MusicState.radioMode === "radio"
+        }
       }
 
       ColumnLayout {
@@ -421,7 +435,7 @@ Item {
   PopupWindow {
     id: playerWindow
     implicitWidth: Math.min(480, Screen.width - 40)
-    implicitHeight: Math.min(520, Screen.height - 110)
+    implicitHeight: Math.min(610, Screen.height - 110)
     color: "transparent"
     grabFocus: root.playerOpen
     surfaceFormat.opaque: false
@@ -548,8 +562,10 @@ Item {
             }
             FadeText {
               Layout.fillWidth: true
-              text: root.mediaAlbumLine || root.mediaPlayer
-              color: root.muted
+              text: MusicState.radioMode === "radio" && MusicState.radioSeedTitle !== ""
+                ? "RADIO · " + MusicState.radioSeedArtist + " — " + MusicState.radioSeedTitle
+                : (root.mediaAlbumLine || root.mediaPlayer)
+              color: MusicState.radioMode === "radio" ? root.accent : root.muted
               font.family: root.textFont
               font.pixelSize: MusicTheme.caption
               elide: Text.ElideRight
@@ -619,6 +635,76 @@ Item {
         }
 
         SeekBar { id: playerSeek; Layout.fillWidth: true }
+
+        RowLayout {
+          Layout.fillWidth: true
+          Layout.preferredHeight: MusicTheme.controlHeight
+          spacing: 6
+          MiniChip {
+            label: "QUEUE"
+            lit: MusicState.radioMode === "queue"
+            onTriggered: MusicState.setMode("queue")
+          }
+          MiniChip {
+            label: "SHUFFLE"
+            lit: MusicState.radioMode === "shuffle"
+            onTriggered: MusicState.setMode("shuffle")
+          }
+          MiniChip {
+            label: "RADIO"
+            lit: MusicState.radioMode === "radio"
+            onTriggered: {
+              if (MusicState.radioMode !== "radio")
+                MusicState.startRadio(MusicState.currentSongId, false);
+              else
+                MusicState.setMode("radio");
+            }
+          }
+          Item { Layout.fillWidth: true }
+          FadeText {
+            visible: MusicState.radioMode === "radio"
+            text: MusicState.radioIndexing
+              ? "INDEX " + MusicState.radioIndexed
+              : (MusicState.radioReady + " AHEAD")
+            color: root.muted
+            font.family: root.textFont
+            font.pixelSize: MusicTheme.caption
+            font.capitalization: Font.AllUppercase
+          }
+        }
+
+        RowLayout {
+          visible: MusicState.radioMode === "radio"
+          Layout.fillWidth: true
+          Layout.preferredHeight: visible ? MusicTheme.controlHeight : 0
+          spacing: 6
+          MiniChip {
+            label: "БЛИЖЕ"
+            icon: "󰋑"
+            onTriggered: MusicState.radioFeedback("closer")
+          }
+          MiniChip {
+            label: "УДИВИ МЕНЯ"
+            icon: "󰒝"
+            onTriggered: MusicState.radioFeedback("surprise")
+          }
+          MiniChip {
+            label: "НЕ СЕЙЧАС"
+            icon: "󰒭"
+            danger: true
+            onTriggered: MusicState.radioFeedback("later")
+          }
+          Item { Layout.fillWidth: true }
+          FadeText {
+            visible: MusicState.radioLastError !== ""
+            Layout.maximumWidth: 150
+            text: MusicState.radioLastError
+            color: Theme.error
+            font.family: root.textFont
+            font.pixelSize: MusicTheme.micro
+            elide: Text.ElideRight
+          }
+        }
 
         RowLayout {
           Layout.alignment: Qt.AlignHCenter
@@ -732,7 +818,7 @@ Item {
                 width: ListView.view.width
                 title: modelData.title || "Untitled"
                 subtitle: modelData.artist || ""
-                badge: modelData.duration ? root.formatTime(modelData.duration) : ""
+                badge: (modelData._src === "radio" ? "◈ " : "") + (modelData.duration ? root.formatTime(modelData.duration) : "")
                 active: modelData.id && MusicState.currentSongId && String(modelData.id) === String(MusicState.currentSongId)
                 onRemove: MusicState.queueRemove(modelData && modelData.__index !== undefined ? modelData.__index : index)
                 onMoveUp: { if (index > 0) MusicState.queueMove(index, index - 1); }
@@ -978,9 +1064,11 @@ Item {
                       badge: modelData.duration ? root.formatTime(modelData.duration) : "SONG"
                       cover: root.coverFor(modelData.coverArt)
                       favorite: MusicState.isStarred(modelData)
+                      showRadio: true
                       onTriggered: MusicState.playTrack(modelData)
                       onAdd: MusicState.queueAdd([modelData], false)
                       onNext: MusicState.queueAdd([modelData], true)
+                      onRadio: MusicState.radioFromTrack(modelData)
                       onFavoriteToggled: MusicState.setFavorite(modelData.id, !favorite)
                     }
                   }
@@ -1153,9 +1241,11 @@ Item {
                       badge: modelData.duration ? root.formatTime(modelData.duration) : "SONG"
                       cover: root.coverFor(modelData.coverArt)
                       favorite: MusicState.isStarred(modelData)
+                      showRadio: true
                       onTriggered: MusicState.playTrack(modelData)
                       onAdd: MusicState.queueAdd([modelData], false)
                       onNext: MusicState.queueAdd([modelData], true)
+                      onRadio: MusicState.radioFromTrack(modelData)
                       onFavoriteToggled: MusicState.setFavorite(modelData.id, !favorite)
                     }
                   }
@@ -1434,31 +1524,36 @@ Item {
     property string icon: ""
     property string label: ""
     property bool danger: false
+    property bool lit: false
     signal triggered()
     implicitWidth: Math.max(MusicTheme.buttonSize, chipLabel.implicitWidth + 28)
     implicitHeight: MusicTheme.controlHeight
     Layout.preferredWidth: implicitWidth
     Layout.preferredHeight: implicitHeight
     radius: MusicTheme.radiusControl
-    color: chipHit.containsMouse ? root.chipHover : root.chip
+    color: chip.lit ? root.chipHover
+      : (chipHit.containsMouse ? root.chipHover : root.chip)
     border.width: 1
-    border.color: root.line
+    border.color: chip.lit ? root.lineStrong : root.line
     Row {
       anchors.centerIn: parent
       spacing: MusicTheme.gapTight
       Text {
         visible: chip.icon !== ""
         text: chip.icon
-        color: chip.danger && chipHit.containsMouse ? Theme.error : root.accent
+        color: chip.danger && chipHit.containsMouse ? Theme.error
+          : (chip.lit ? root.accent : root.accent)
         font.family: root.iconFont
         font.pixelSize: MusicTheme.iconSmall
       }
       Text {
         id: chipLabel
         text: chip.label
-        color: chip.danger && chipHit.containsMouse ? Theme.error : root.text
+        color: chip.danger && chipHit.containsMouse ? Theme.error
+          : (chip.lit ? root.text : root.text2)
         font.family: root.textFont
         font.pixelSize: MusicTheme.caption
+        font.weight: chip.lit ? Font.DemiBold : Font.Normal
         font.capitalization: Font.AllUppercase
       }
     }
@@ -1638,9 +1733,11 @@ Item {
     property string badge: ""
     property string cover: ""
     property bool favorite: false
+    property bool showRadio: false
     signal triggered()
     signal add()
     signal next()
+    signal radio()
     signal favoriteToggled()
     width: parent ? parent.width : 0
     height: MusicTheme.rowHeight
@@ -1707,6 +1804,12 @@ Item {
         spacing: 2
         visible: rowHit.containsMouse
         IconButton { icon: "󰐊"; onTriggered: row.triggered() }
+        IconButton {
+          visible: row.showRadio
+          icon: "󰎈"
+          tip: "Начать радио от этого трека"
+          onTriggered: row.radio()
+        }
         IconButton { icon: "󰐼"; onTriggered: row.add() }
         IconButton { icon: "󰒭"; onTriggered: row.next() }
         IconButton {
@@ -1720,6 +1823,7 @@ Item {
     Menu {
       id: rowMenu
       MenuItem { text: "Play"; onTriggered: row.triggered() }
+      MenuItem { text: "Start radio"; visible: row.showRadio; onTriggered: row.radio() }
       MenuItem { text: "Add to queue"; onTriggered: row.add() }
       MenuItem { text: "Play next"; onTriggered: row.next() }
       MenuItem {
@@ -1991,9 +2095,11 @@ Item {
         badge: modelData.track ? String(modelData.track).padStart(2, "0") : ""
         cover: root.coverFor(modelData.coverArt)
         favorite: MusicState.isStarred(modelData)
+        showRadio: true
         onTriggered: detail.play(modelData)
         onAdd: detail.add(modelData)
         onNext: detail.next(modelData)
+        onRadio: MusicState.radioFromTrack(modelData)
         onFavoriteToggled: detail.favorite(modelData)
       }
     }

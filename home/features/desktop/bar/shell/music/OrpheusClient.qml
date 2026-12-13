@@ -146,6 +146,19 @@ QtObject {
   function setMute(value, success, error) { return call("setMute", { value: !!value }, success, error); }
   function toggleFavorite(success, error) { return call("toggleFavorite", {}, success, error); }
 
+  // Mood Radio. The daemon stays the only source of truth; these are thin
+  // typed wrappers over the radio IPC methods.
+  function getRadioState(success, error) { return call("getRadioState", {}, success, error); }
+  function setMode(mode, success, error) { return call("setMode", { mode: String(mode) }, success, error); }
+  function startRadio(seedId, play, success, error) {
+    return call("startRadio", { seedId: String(seedId || ""), play: !!play }, success, error);
+  }
+  function radioStop(success, error) { return call("radioStop", {}, success, error); }
+  function radioFeedback(action, trackId, success, error) {
+    return call("radioFeedback", { action: String(action), trackId: String(trackId || "") }, success, error);
+  }
+  function setRadioConfig(params, success, error) { return call("setRadioConfig", params || {}, success, error); }
+
   property Process subscriber: Process {
     command: ["orpheus-ipc", "subscribe", root.socketPath]
     running: true

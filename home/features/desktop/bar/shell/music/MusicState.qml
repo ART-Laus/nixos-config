@@ -47,6 +47,17 @@ QtObject {
   property int repeat: 0
   property string lastError: ""
 
+  // Mood Radio summary (kept compact in the daemon snapshot).
+  property string radioMode: "queue"
+  property string radioSeedId: ""
+  property string radioSeedTitle: ""
+  property string radioSeedArtist: ""
+  property int radioReady: 0
+  property bool radioGenerating: false
+  property bool radioIndexing: false
+  property int radioIndexed: 0
+  property string radioLastError: ""
+
   property string view: "home"
   property string query: ""
   property var searchResults: ({ artist: [], album: [], song: [] })
@@ -159,6 +170,17 @@ QtObject {
     root.mute = !!state.mute;
     root.buffering = !!state.buffering;
     root.lastError = String(state.lastError || client.lastError || "");
+    var radio = state.radio || ({});
+    var seed = radio.seed || null;
+    root.radioMode = String(radio.mode || state.mode || "queue");
+    root.radioSeedId = seed && seed.id ? String(seed.id) : "";
+    root.radioSeedTitle = seed && seed.title ? String(seed.title) : "";
+    root.radioSeedArtist = seed && seed.artist ? String(seed.artist) : "";
+    root.radioReady = Number(radio.ready) || 0;
+    root.radioGenerating = !!radio.generating;
+    root.radioIndexing = !!radio.indexing;
+    root.radioIndexed = Number(radio.indexed) || 0;
+    root.radioLastError = String(radio.lastError || "");
     var cover = track ? (track.coverArt || track.albumId || track.id) : "";
     root.artwork = cover ? artworkCache.path(cover, 300) : "";
     if (cover && !root.artwork) artworkCache.request(cover, 300);
@@ -532,6 +554,22 @@ QtObject {
   function toggleFavorite() { root.client.toggleFavorite(); }
   function setFavorite(id, value) { root.client.setFavorite(String(id), !!value); }
   function setRating(id, value) { root.client.setRating(String(id), Number(value) || 0); }
+
+  // Mood Radio actions. Mode switching only changes the selection policy; the
+  // daemon keeps the current track and queue intact.
+  function setMode(mode) { root.client.setMode(String(mode)); }
+  function startRadio(seedId, play) {
+    root.client.startRadio(String(seedId || root.currentSongId), !!play);
+  }
+  function radioFromTrack(track) {
+    if (!track || !track.id) return;
+    root.client.startRadio(String(track.id), true);
+  }
+  function stopRadio() { root.client.radioStop(); }
+  function radioFeedback(action) {
+    root.client.radioFeedback(String(action), root.currentSongId);
+  }
+  function setRadioConfig(params) { root.client.setRadioConfig(params || {}); }
 
   function quickScan() {
     if (root.scanning) return;
