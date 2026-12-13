@@ -7,9 +7,11 @@ Run with:
 
 import importlib.util
 import os
+import socket
 import stat
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -246,6 +248,32 @@ class TestCli(BackendTestCase):
         self.assertTrue(captured[1]["all"])
         self.assertTrue(captured[2]["pause"])
         self.assertEqual(captured[2]["seconds"], 30)
+
+
+class TestTransport(unittest.TestCase):
+    def test_send_all_delivers_large_payload(self):
+        sender, receiver = socket.socketpair()
+        self.addCleanup(sender.close)
+        self.addCleanup(receiver.close)
+        # Client connections are non-blocking: a plain sendall() would raise
+        # EAGAIN once the payload exceeds the socket buffer.
+        sender.setblocking(False)
+        payload = b"x" * (1 << 20) + b"\n"
+        received = bytearray()
+
+        def drain():
+            while True:
+                chunk = receiver.recv(65536)
+                if not chunk:
+                    break
+                received.extend(chunk)
+
+        reader = threading.Thread(target=drain, daemon=True)
+        reader.start()
+        vc.Daemon._send_all(sender, payload)
+        sender.close()
+        reader.join(5)
+        self.assertEqual(bytes(received), payload)
 
 
 class TestConfig(BackendTestCase):
