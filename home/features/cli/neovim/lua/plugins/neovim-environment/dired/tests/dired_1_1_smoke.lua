@@ -27,7 +27,11 @@ check("isearch searches raw entries", function()
   assert(f, "search.lua not found")
   local text = f:read("*a")
   f:close()
-  assert(text:find("raw_entries", 1, true), "isearch does not reference raw_entries")
+  local start = text:find("function M.isearch", 1, true)
+  assert(start, "M.isearch not found")
+  local finish = text:find("\nfunction M.isearch_repeat", start, true) or #text
+  local body = text:sub(start, finish)
+  assert(body:find("raw_entries", 1, true), "isearch body does not reference raw_entries")
 end)
 
 check("query-replace has full key set", function()
