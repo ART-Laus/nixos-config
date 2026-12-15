@@ -39,8 +39,12 @@ check("query-replace has full key set", function()
   assert(f, "search.lua not found")
   local text = f:read("*a")
   f:close()
+  local start = text:find("function M.replace_in_marked", 1, true)
+  assert(start, "M.replace_in_marked not found")
+  local finish = text:find("\nfunction M.undo_last_replace", start, true) or #text
+  local body = text:sub(start, finish)
   for _, key in ipairs({ '["y"]', '["n"]', '["!"]', '["a"]', '["s"]', '["e"]', '["l"]', '["q"]', '["<C-r>"]' }) do
-    assert(text:find(key, 1, true), "missing key " .. key)
+    assert(body:find(key, 1, true), "missing key " .. key)
   end
 end)
 
