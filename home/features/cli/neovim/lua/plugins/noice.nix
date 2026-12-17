@@ -27,9 +27,13 @@ with pkgs.vimPlugins;
 
         cmdline = {
           enabled = true,
-          view = "cmdline_popup",
+          -- "/" используется Minibuffer. Noice cmdline оставляем только для ":"
+          -- и "?" (вниз по "?" не мешает; основной forward-search — через ".").
+          view = "cmdline",
           format = {
             cmdline = { pattern = "^:", icon = "", lang = "vim" },
+            -- "/" больше не вводится в cmdline (его открывает Minibuffer),
+            -- но forward-search остаётся на "." и должен подсвечиваться Noice.
             search_down = { kind = "search", pattern = "^/", icon = "", lang = "regex" },
             search_up = { kind = "search", pattern = "^%?", icon = "", lang = "regex" },
           },
@@ -67,10 +71,11 @@ with pkgs.vimPlugins;
         },
       })
 
-      vim.api.nvim_set_hl(0, "NoiceCmdlinePopup", { bg = "NONE", fg = "${c.primary}" })
+      vim.api.nvim_set_hl(0, "NoiceCmdlinePopup", { bg = "NONE", fg = "${c.fg}" })
       vim.api.nvim_set_hl(0, "NoiceCmdlinePopupBorder", { fg = "${c.accentBlue}", bg = "NONE" })
       vim.api.nvim_set_hl(0, "NoiceCmdlineIcon", { fg = "${c.accentBlue}", bg = "NONE" })
       vim.api.nvim_set_hl(0, "NoiceCmdlinePopupTitle", { fg = "${c.primary}", bg = "NONE", bold = true })
+      vim.api.nvim_set_hl(0, "NoiceCmdline", { fg = "${c.fg}", bg = "NONE" })
     '';
   }
 ]

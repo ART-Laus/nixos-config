@@ -15,11 +15,11 @@ with pkgs.vimPlugins;
 
       dashboard.section.buttons.val = {
         dashboard.button("e", "New Protocol", ":ene <BAR> startinsert <CR>"),
-        dashboard.button("b", "File Matrix", ":Yazi<CR>"),
-        dashboard.button("z", "Directory Grid", ":Telescope zoxide list<CR>"),
-        dashboard.button("f", "Locate Node", ":Telescope find_files<CR>"),
-        dashboard.button("r", "Recent Access", ":Telescope oldfiles<CR>"),
-        dashboard.button("s", "Session Core", ":Yazi toggle<CR>"),
+        dashboard.button("b", "File Matrix", ":Dired<CR>"),
+        dashboard.button("z", "Directory Grid", ":Minibuffer zoxide<CR>"),
+        dashboard.button("f", "Locate Node", ":Minibuffer files<CR>"),
+        dashboard.button("r", "Recent Access", ":Minibuffer recent<CR>"),
+        dashboard.button("s", "Session Core", ":Dired<CR>"),
         dashboard.button("l", "Health Check", ":checkhealth<CR>"),
         dashboard.button("q", "System Shutdown", ":qa<CR>"),
       }

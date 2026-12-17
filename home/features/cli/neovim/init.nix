@@ -24,7 +24,7 @@ in
   home.file.".config/nvim/colors/artgreendream.lua".text = ''
     local colors = {
       bg        = "NONE",
-      fg        = "${c.primary}",
+      fg        = "${c.fg}",
       lavender  = "${c.secondary}",
       cyan      = "${c.cyan}",
       yellow    = "${c.warning}",

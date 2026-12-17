@@ -38,12 +38,14 @@ let
     (pluginFile ./lualine.nix)
     (pluginFile ./markdown.nix)
     (pluginFile ./noice.nix)
-    (pluginFile ./telescope.nix)
     (pluginFile ./treesitter.nix)
-    (pluginFile ./yazi.nix)
   ];
 in
 {
+  imports = [
+    ./neovim-environment.nix
+  ];
+
   programs.neovim.plugins =
     (builtins.concatLists configuredPlugins)
     ++ (with pkgs.vimPlugins; [
@@ -59,8 +61,6 @@ in
       cmp-cmdline
       cmp-path
       nvim-ts-context-commentstring
-      telescope-fzf-native-nvim
-      telescope-zoxide
     ])
     ++ parsers;
 }

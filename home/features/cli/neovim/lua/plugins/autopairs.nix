@@ -15,7 +15,7 @@ with pkgs.vimPlugins;
           javascript = { "template_string" },
           java = false,
         },
-        disable_filetype = { "TelescopePrompt", "vim" },
+        disable_filetype = { "minibuffer", "vim" },
         fast_wrap = {
           map = "<M-e>",
           chars = { "{", "[", "(", '"', "'" },

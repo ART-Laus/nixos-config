@@ -376,7 +376,7 @@ in
     };
     font = {
       name = "${theme.fonts.ui.name} ${toString theme.fonts.ui.size}";
-      package = pkgs.nerd-fonts.jetbrains-mono;
+      package = pkgs.nerd-fonts.iosevka;
     };
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;

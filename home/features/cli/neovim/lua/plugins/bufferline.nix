@@ -45,8 +45,8 @@ with pkgs.vimPlugins;
         },
       })
 
-      vim.api.nvim_set_hl(0, "Normal", { fg = "${c.primary}", bg = "none" })
-      vim.api.nvim_set_hl(0, "NormalNC", { fg = "${c.primary}", bg = "none" })
+      vim.api.nvim_set_hl(0, "Normal", { fg = "${c.fg}", bg = "none" })
+      vim.api.nvim_set_hl(0, "NormalNC", { fg = "${c.fg}", bg = "none" })
       vim.api.nvim_set_hl(0, "TabLineFill", { bg = "none" })
       vim.api.nvim_set_hl(0, "BufferLineFill", { bg = "none" })
     '';

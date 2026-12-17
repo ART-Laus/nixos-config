@@ -66,6 +66,7 @@ with pkgs.vimPlugins;
         sources = {
           { name = "nvim_lsp" },
           { name = "luasnip" },
+          { name = "notes_properties" },
         },
 
         formatting = {
@@ -96,6 +97,13 @@ with pkgs.vimPlugins;
         }, {
           { name = "cmdline" },
         }),
+      })
+
+      -- Minibuffer имеет собственный ввод: автодополнение там не нужно.
+      cmp.setup.filetype("minibuffer", {
+        enabled = function()
+          return false
+        end,
       })
 
       vim.api.nvim_set_hl(0, "CmpGhostText", { fg = "${c.error}", italic = true })

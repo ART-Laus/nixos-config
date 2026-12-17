@@ -10,6 +10,7 @@
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
     noto-fonts-monochrome-emoji
+    nerd-fonts.iosevka
     nerd-fonts.jetbrains-mono
     nerd-fonts.noto
     nerd-fonts.caskaydia-mono
