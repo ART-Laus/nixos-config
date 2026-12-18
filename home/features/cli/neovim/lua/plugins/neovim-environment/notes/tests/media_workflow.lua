@@ -28,6 +28,8 @@ local function run()
     '[Кружочек](../Meta/attachments/clip.mp4)', '9. Первый'}
   vim.fn.writefile(lines,note)
   package.loaded['minibuffer.providers'] = {register=function() end}
+  local picker
+  package.loaded.minibuffer={open=function(p) picker=p end}
   vim.g.mapleader=' '
   require('notes').setup({vault_path=root,media={audio_output='null'}})
   vim.cmd.edit(note)
@@ -43,21 +45,45 @@ local function run()
       if m[4].virt_lines then return m[4].virt_lines,m[2] end
     end
   end
+  local function screen()
+    vim.cmd.redraw()
+    local text={}
+    for y=1,math.min(vim.o.lines-2,22) do
+      for x=1,math.min(vim.o.columns,80) do text[#text+1]=vim.fn.screenstring(y,x) end
+    end
+    return table.concat(text)
+  end
+  assert(screen():find('имя (1).png',1,true),'rendered filename')
+  assert(screen():find('a.ogg',1,true),'voice filename before playback')
+  assert(vim.fn.maparg('<CR>','n',false,true).buffer~=1)
+  assert(vim.fn.maparg('<CR>','i',false,true).desc=='Notes: smart list enter')
+  assert(vim.fn.maparg(' nw<CR>','n',false,true).callback)
+  assert(vim.fn.maparg(' nW','n',false,true).desc=='Notes: delete table column')
   for row=1,4 do
     at(row); key('gf')
     wait('frame '..row,frame)
     local f,r = frame()
     assert(r==row-1 and #f>1 and #f[1]>1 and f[1][1][2])
     assert(math.abs(#f[1]/#f-4)<0.6,'aspect ratio')
+    if row==1 then
+      assert(screen():find('▄',1,true),'visible image')
+      vim.cmd('normal! Gzt'); assert(not screen():find('▄',1,true),'scrolled out')
+      vim.cmd('normal! ggzt'); assert(screen():find('▄',1,true),'scrolled back')
+    end
     vim.o.columns=32; vim.cmd('doautocmd VimResized')
     wait('resize',function() return frame() and #frame()[1]<=32 end)
     vim.o.columns=80; vim.cmd('doautocmd VimResized')
     key(' nwx'); assert(not frame())
   end
+  key(' nl'); picker.load(nil,function(entries) picker.action(nil,entries[1]) end)
+  wait('outgoing media',frame); key(' nwx')
+  at(2); require('notes.actions').open_link_in_split(); wait('no split',frame); key(' nwx')
+  at(3); require('notes.actions').open_link_in_tab(); wait('no tab',frame); key(' nwx')
   at(5); key(' n<CR>')
   local media = require('notes.media')
   local function state() return media.state() end
   wait('audio',function() return state().position>0.1 and state().duration>10 end)
+  assert(media.status():find('a.ogg',1,true) and media.status():find('0:12',1,true))
   at(8); key(' nwp'); wait('paused',function() return state().phase=='paused' end)
   key(' nwl'); wait('seek',function() return state().position>=4 end)
   key(' nwh'); wait('back',function() return state().position<2 end)
