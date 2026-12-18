@@ -246,6 +246,9 @@ function M.build(notes)
   R["table-editor-obsidian:sort-desc"].key = "<leader>nR"
   R["notes:promote"] = nil
   add("notes:follow", "Follow link", in_note(function() notes.follow_link() end), { key = "<leader>n<CR>" })
+  for _,a in ipairs(require('notes.media').actions) do
+    add('notes:media-'..a[1], 'Media: '..a[3],a[4],{key='<leader>nw'..a[2]})
+  end
   add("notes:toggle-render", "Toggle full Obsidian renderer", in_note(function() notes.toggle_render() end), { key = "<leader>nO" })
   add("notes:promote", "Promote section", in_note(outline.promote), {key="<leader>n+"})
   add("notes:demote", "Demote section", in_note(outline.demote), {key="<leader>n-"})

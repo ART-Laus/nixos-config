@@ -121,6 +121,7 @@ function M.setup(opts)
   require("notes.commands").register(M)
   setup_property_completion()
   render.setup()
+  require('notes.media').setup()
   local grp = vim.api.nvim_create_augroup("NotesView", { clear = true })
   vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter", "BufReadPost", "TextChanged", "TextChangedI", "InsertLeave" }, {
     group = grp,
@@ -146,7 +147,9 @@ function M.grep() search.grep() end
 function M.headings() search.headings() end
 function M.backlinks() search.backlinks() end
 function M.outgoing_links() search.outgoing_links() end
-function M.follow_link() links.follow_link_at_cursor() end
+function M.follow_link()
+  if not require('notes.media').follow() then links.follow_link_at_cursor() end
+end
 function M.daily_open() daily.open() end
 function M.new_note()
   local mb_ok, mb = pcall(require, "minibuffer")

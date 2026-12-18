@@ -22,6 +22,9 @@ in
     ./calendar.nix
     ./properties.nix
     ./attachments.nix
+    ./media.nix
+    ./media_player.nix
+    ./media_visual.nix
     ./templater.nix
     ./commands_registry.nix
     ./commands.nix
@@ -59,6 +62,7 @@ in
       hi("NotesLinkIcon", { fg = "${c.accentBlue}", bg = "NONE" })
       hi("NotesImage", { fg = "${c.secondary}", bg = "NONE", underline = true })
       hi("NotesImageIcon", { fg = "${c.secondary}", bg = "NONE" })
+      hi("NotesMedia", { fg = "${c.primary}", bg = "${c.bgAlt}" })
       hi("NotesWikilinkIcon", { fg = "${c.accentBlue}", bg = "NONE" })
       hi("NotesH1", { fg = "#FFFFFF", bg = "NONE", bold = true })
       hi("NotesH2", { fg = "#FFFFFF", bg = "NONE", bold = true })

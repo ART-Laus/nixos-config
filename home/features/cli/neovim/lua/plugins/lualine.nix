@@ -110,7 +110,10 @@ with pkgs.vimPlugins;
         sections = {
           lualine_a = { "mode" },
           lualine_b = { "branch", "diff", "diagnostics" },
-          lualine_c = { notes_left },
+          lualine_c = { notes_left, function()
+            local media = package.loaded['notes.media']
+            return media and media.status():gsub('%%','%%%%') or ""
+          end },
           lualine_x = { notes_right_encoding, notes_right_format, notes_right_filetype },
           lualine_y = { note_links, note_words, note_read_time },
           lualine_z = { notes_location },

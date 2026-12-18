@@ -98,6 +98,15 @@ function M.register(notes)
   map(prefix .. "m", function() notes.migrate_report() end, "Notes: migration report")
   map(prefix .. "M", function() notes.migrate_apply() end, "Notes: migration apply")
   map(prefix .. "<CR>", function() notes.follow_link() end, "Notes: follow link")
+  local media_actions = {}
+  for _,a in ipairs(require('notes.media').actions) do
+    media_actions[a[1]]=a[4]
+    map(prefix .. 'w' .. a[2],a[4],'Notes media: '..a[3])
+  end
+  vim.api.nvim_create_user_command('NotesMedia',function(opts)
+    local action=media_actions[opts.args=="" and 'open' or opts.args]
+    if action then action() else vim.notify('Notes: unknown media action '..opts.args,vim.log.levels.WARN) end
+  end,{nargs='?',complete=function() return vim.tbl_keys(media_actions) end,desc='Notes: multimedia'})
 
   -- Direct aliases
   map(prefix .. "a", function() notes.quick_explorer() end, "Notes: browse current folder")

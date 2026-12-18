@@ -469,9 +469,8 @@ local function render_list(buf, lnum, text, base)
   end
 
   if marker:match("^%d") then
-    conceal(buf, lnum, marker_col, after_col)
-    add_hl(buf, lnum, "NotesListNumber", marker_col, after_col)
-    inline(buf, lnum, marker_col, { { marker .. " ", "NotesListNumber" } }, 140)
+    -- The literal marker already has the desired shape, including in Insert mode.
+    add_hl(buf, lnum, "NotesListNumber", marker_col, marker_col + #marker)
   else
     local levels = { "NotesBullet", "NotesBullet2", "NotesBullet3" }
     local hl = levels[(guide_level % 3) + 1]
