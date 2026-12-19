@@ -77,14 +77,7 @@ function M.register(notes)
   vim.api.nvim_create_user_command("NotesUnfoldAll", function() notes.unfold_all_sections() end, { desc = "Notes: unfold all sections" })
 
   -- Global Notes mode: Space+n jumps to ALN vault in Dired.
-  map(prefix, function()
-    local ok_d, dired = pcall(require, "dired")
-    if ok_d and dired and dired.open then
-      dired.open(notes.config.vault_path)
-      return
-    end
-    vim.cmd("cd " .. vim.fn.fnameescape(notes.config.vault_path))
-  end, "Notes: open ALN vault")
+  map(prefix, notes.open_vault, "Notes: open ALN vault")
   map(prefix .. "f", function() notes.pick_note() end, "Notes: find")
   map(prefix .. "g", function() notes.grep() end, "Notes: grep")
   map(prefix .. "d", function() notes.daily_open() end, "Notes: daily")

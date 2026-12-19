@@ -10,7 +10,7 @@ local fs = require("dired.fs")
 local M = {}
 
 local function open_current_or_cwd(ctrl)
-  local st = ctrl.get_state(0)
+  local st = ctrl.get_state()
   if st and st.dir then
     ctrl.open(st.dir)
     return
@@ -82,11 +82,22 @@ function M.setup(ctrl)
     end,
   })
 
+  local launch_dir = vim.fn.getcwd()
   vim.api.nvim_create_autocmd("VimEnter", {
     group = group,
     once = true,
     callback = function()
-      maybe_intercept(vim.api.nvim_get_current_buf())
+      local buf = vim.api.nvim_get_current_buf()
+      -- При обычном запуске заменяем только пустой стартовый буфер.
+      if vim.fn.argc() == 0 and #vim.api.nvim_list_uis() > 0
+        and not vim.tbl_contains(vim.v.argv, "-") and vim.v.this_session == ""
+        and vim.api.nvim_buf_get_name(buf) == "" and vim.bo.buftype == ""
+        and vim.bo.filetype == "" and not vim.bo.modified
+        and vim.api.nvim_buf_line_count(buf) == 1 and vim.api.nvim_get_current_line() == "" then
+        ctrl.open(launch_dir, { replace_buf = buf })
+      else
+        maybe_intercept(buf)
+      end
     end,
   })
 end

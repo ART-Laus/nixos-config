@@ -137,10 +137,11 @@ end
 
 function M.toggle_render() return render.toggle(vim.api.nvim_get_current_buf()) end
 function M.open(path) if path then vim.cmd("edit " .. vim.fn.fnameescape(path)) end end
-function M.open_vault() 
+function M.open_vault()
+  local root = vault.root()
+  vim.cmd.lcd(vim.fn.fnameescape(root))
   local ok_d, dired = pcall(require, "dired")
-  if ok_d and dired and dired.open then dired.open(vault.root()) return end
-  vim.cmd("cd " .. vim.fn.fnameescape(vault.root()))
+  if ok_d and dired and dired.open then dired.open(root) end
 end
 function M.pick_note() search.pick_note() end
 function M.grep() search.grep() end
