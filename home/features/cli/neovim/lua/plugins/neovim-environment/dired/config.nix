@@ -38,12 +38,12 @@ local M = {
     toggle_hidden = "H",
     cycle_sort = "s",
 
-    mark = "m",
+    mark = "<Space>",
     unmark = "u",
     unmark_all = "U",
     flag_delete = "d",
     toggle_marks = "T",
-    toggle_mark = "<Space>",
+    toggle_mark = nil,
 
     copy = "C",
     move = "M",

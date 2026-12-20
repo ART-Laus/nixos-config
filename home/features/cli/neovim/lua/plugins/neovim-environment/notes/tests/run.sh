@@ -44,6 +44,6 @@ nvim --headless --clean \
   -l "$here/spec2.lua"
 nvim --headless --clean --cmd "set runtimepath^=$runtime" -l "$here/workflow.lua"
 nvim --headless --clean --cmd "set runtimepath^=$runtime" -l "$here/render_spec.lua"
-for spec in media_spec media_player_spec media_workflow; do
+for spec in media_spec media_player_spec media_renderer_spec media_workflow; do
   nvim --headless --clean --cmd "set runtimepath^=$runtime" -l "$here/$spec.lua"
 done

@@ -187,7 +187,24 @@ local function markdown_links(line, consumed, out)
     else
       local mid = line:find("](", s + 1, true)
       if not mid then break end
-      local close = line:find(")", mid + 2, true)
+      local p = mid + 2
+      local depth = 1
+      local close = nil
+      while p <= #line do
+        local ch = line:sub(p, p)
+        if ch == "\\" then
+          p = p + 2
+        elseif ch == "(" then
+          depth = depth + 1
+          p = p + 1
+        elseif ch == ")" then
+          depth = depth - 1
+          if depth == 0 then close = p break end
+          p = p + 1
+        else
+          p = p + 1
+        end
+      end
       if close and not consumed[close] then
         local content_s = s + 1
         local content_e = mid - 1
@@ -345,9 +362,21 @@ local function render_inline(buf, lnum, line, base)
     elseif kind == "link" then
       if sp.extra and sp.extra.url_s then
         local label = line:sub(sp.content_s + 1, sp.content_e)
-        conceal(buf, lnum, s, e)
-        add_hl(buf, lnum, HL[kind], cs, ce)
-        inline(buf, lnum, s, { { "󰌹 ", "NotesLinkIcon" }, { label, HL[kind] } }, 140)
+        local target = line:sub(sp.extra.url_s + 2, sp.extra.url_e - 1)
+        local ok_m, media = pcall(require, "notes.media")
+        local mkind = ok_m and media.kind_of and media.kind_of(target) or nil
+        if mkind then
+          local fname = vim.uri_decode(vim.fn.fnamemodify((target:gsub("[?#].*$", "")), ":t"))
+          local icon = mkind == "audio" and "󰍬 " or (mkind == "video" and "󰕧 " or "󰈟 ")
+          local display = label == "" and fname or (label:find(fname, 1, true) and label or (label .. " (" .. fname .. ")"))
+          conceal(buf, lnum, s, e)
+          add_hl(buf, lnum, "NotesLinkIcon", s, e)
+          inline(buf, lnum, s, { { icon, "NotesLinkIcon" }, { display, HL[kind] } }, 140)
+        else
+          conceal(buf, lnum, s, e)
+          add_hl(buf, lnum, HL[kind], cs, ce)
+          inline(buf, lnum, s, { { "󰌹 ", "NotesLinkIcon" }, { label, HL[kind] } }, 140)
+        end
       else
         add_hl(buf, lnum, HL[kind], s, e)
       end
@@ -356,15 +385,19 @@ local function render_inline(buf, lnum, line, base)
       if sp.extra and sp.extra.url_s then
         target = line:sub(sp.extra.url_s + 2, sp.extra.url_e - 1)
       else
-        target = line:sub(sp.content_s + 1, sp.content_e):gsub("|.*$", "")
+        target = line:sub(sp.content_s + 1, sp.content_e):gsub("^.-%]%[", ""):gsub("|.*$", "")
       end
-      local name = vim.fn.fnamemodify(target, ":t")
+      local ok_m, media = pcall(require, "notes.media")
+      local mkind = ok_m and media.kind_of and media.kind_of(target) or "image"
+      local icon = mkind == "audio" and "󰍬 " or (mkind == "video" and "󰕧 " or "󰈟 ")
+      local name = vim.uri_decode(vim.fn.fnamemodify((target:gsub("[?#].*$", "")), ":t"))
       conceal(buf, lnum, s, e)
       add_hl(buf, lnum, "NotesImageIcon", s, e)
-      inline(buf, lnum, s, { { "󰈟 ", "NotesImageIcon" }, { name, "NotesImage" } }, 140)
+      inline(buf, lnum, s, { { icon, "NotesImageIcon" }, { name, "NotesImage" } }, 140)
     elseif kind == "wikilink" then
       local raw = line:sub(sp.content_s + 1, sp.content_e)
-      local label = raw:match("[^|]+$") or raw
+      local title, addr = raw:match("^(.-)%]%[(.-)$")
+      local label = title and (title ~= "" and title or addr) or (raw:match("[^|]+$") or raw)
       conceal(buf, lnum, s, e)
       add_hl(buf, lnum, "NotesWikilinkIcon", s, e)
       inline(buf, lnum, s, { { "󰉋 ", "NotesWikilinkIcon" }, { label, "NotesNewLink" } }, 140)

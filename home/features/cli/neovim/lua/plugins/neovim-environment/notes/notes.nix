@@ -25,6 +25,9 @@ in
     ./media.nix
     ./media_player.nix
     ./media_visual.nix
+    ./media_renderer_alacritty.nix
+    ./media_renderer_kitty.nix
+    ./media_renderer_fallback.nix
     ./templater.nix
     ./commands_registry.nix
     ./commands.nix

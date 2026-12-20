@@ -27,6 +27,19 @@ local M = {
   property_date_format = "%d.%m.%Y %H:%M",
   -- set "modified" property on save
   track_modified = false,
+  -- multimedia (see notes.media / notes.media_visual)
+  media = {
+    -- auto | kitty | alacritty | fallback
+    renderer = "auto",
+    -- manual renderer unavailable: downgrade to auto instead of disabling visuals
+    allow_fallback = false,
+    -- active terminal probe when kitty is only hinted by TERM/TERM_PROGRAM
+    probe = true,
+    visual_width = 72,
+    visual_height = 22,
+    -- mpv --ao=... (nil = system default)
+    audio_output = nil,
+  },
   -- migration
   migration = {
     report_dir = vim.fn.stdpath("state") .. "/notes-migration",

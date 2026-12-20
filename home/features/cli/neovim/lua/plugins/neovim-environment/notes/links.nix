@@ -105,6 +105,10 @@ local function jump_to_anchor(anchor)
 end
 
 function M.follow(target, current_path)
+  local ok_m, media = pcall(require, "notes.media")
+  if ok_m and media.open_target and media.open_target(target) then
+    return { type = "media", target = target }
+  end
   local r = M.resolve(target, current_path)
   if r.type == "url" then
     vim.ui.open(r.url)

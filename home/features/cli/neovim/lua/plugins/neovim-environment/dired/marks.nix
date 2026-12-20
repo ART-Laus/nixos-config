@@ -151,7 +151,7 @@ function M.unmark(ctrl, state)
   move_cursor(ctrl, state, count)
 end
 
---- Переключить отметку текущей строки (Space), не двигая курсор.
+--- Переключить отметку текущей строки (без движения курсора).
 function M.toggle_mark(ctrl, state)
   local entry = ctrl.current_entry(state)
   if not entry then
@@ -164,6 +164,45 @@ function M.toggle_mark(ctrl, state)
     state.marks[entry.path] = "*"
   end
   ui.render(state)
+end
+
+--- Визуальное массовое выделение: пробелом по выделенным строкам ставим/снимаем "*".
+--- Если в выделении есть непомеченные строки — помечаем все; если все помечены — снимаем все.
+function M.toggle_visual(ctrl, state)
+  local line1 = vim.fn.line("v")
+  local line2 = vim.fn.line(".")
+  local lo = math.min(line1, line2)
+  local hi = math.max(line1, line2)
+
+  local paths = {}
+  local all_marked = true
+  for lnum = lo, hi do
+    local idx = state.line_to_idx[lnum]
+    local entry = idx and state.entries[idx] or nil
+    if entry then
+      paths[#paths + 1] = entry.path
+      if state.marks[entry.path] == nil then
+        all_marked = false
+      end
+    end
+  end
+  if #paths == 0 then
+    return
+  end
+
+  M.push_undo(state)
+  for _, p in ipairs(paths) do
+    if all_marked then
+      state.marks[p] = nil
+    else
+      state.marks[p] = "*"
+    end
+  end
+  ui.render(state)
+
+  -- Выйти из visual-режима, чтобы видно было результат.
+  local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
+  vim.api.nvim_feedkeys(esc, "nx", false)
 end
 
 --- Снять все marks (не трогает flags).

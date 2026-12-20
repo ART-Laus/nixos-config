@@ -59,7 +59,7 @@ in
 
       # Сессионные переменные
       sessionVariables = {
-        TERMINAL = "alacritty";
+        TERMINAL = "kitty";
         EDITOR = "nvim";
         VISUAL = "nvim";
         YAZI_CONFIG_HOME = "${config.home.homeDirectory}/.config/yazi";
@@ -146,6 +146,7 @@ in
           cle = "clear";
           aln = "cd ~/Documents/ALN && nvim";
           nn = "new-note";
+          tiny-thief = "$HOME/.local/bin/tiny-thief";
 
           # --- Containers ---
           docker = "podman";

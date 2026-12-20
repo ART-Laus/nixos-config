@@ -126,7 +126,7 @@ PanelWindow {
             var app = String(ClipboardState.previousApp || "");
             // Terminals normally bind paste to Ctrl+Shift+V, while regular
             // text fields use Ctrl+V. Detect the app we came from.
-            var terminal = /(alacritty|kitty|wezterm|ghostty|konsole|xterm|foot|tilix|terminology|gnome-terminal|xfce4-terminal)/.test(app);
+            var terminal = /(kitty|wezterm|ghostty|konsole|xterm|foot|tilix|terminology|gnome-terminal|xfce4-terminal)/.test(app);
             var args = terminal
                 ? [Theme.clipboardPasteTool, "-M", "ctrl", "-M", "shift", "v"]
                 : [Theme.clipboardPasteTool, "-M", "ctrl", "v"];

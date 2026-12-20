@@ -25,7 +25,6 @@ let
   ];
 
   configuredPlugins = [
-    (pluginFile ./alpha.nix)
     (pluginFile ./autopairs.nix)
     (pluginFile ./bufferline.nix)
     (pluginFile ./cmp.nix)
@@ -36,7 +35,6 @@ let
     (pluginFile ./lsp.nix)
     (pluginFile ./lspsaga.nix)
     (pluginFile ./lualine.nix)
-    (pluginFile ./markdown.nix)
     (pluginFile ./noice.nix)
     (pluginFile ./treesitter.nix)
   ];

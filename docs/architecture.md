@@ -66,7 +66,7 @@ home/                              # ← отвечает за ПОЛЬЗОВА�
 ├── default.nix                    # home-manager.users.artlaus: импортирует features/* + theme
 ├── shell.nix                      # zsh + starship + aliases (один файл — одна роль: shell)
 ├── cli.nix                        # git (delta/lfs) + tools (eza/bat/ripgrep/fzf/btop) + yazi + tmux
-├── terminal.nix                   # wezterm (главный, greetd-совместимый) — kitty/alacritty опционально
+├── terminal.nix                   # kitty (главный) — остальные терминалы опционально
 ├── development.nix                # languages (direnv, devShells) + containers (lazydocker)
 ├── media.nix                      # mpv + obs + strawberry/spotify (опционально)
 ├── gaming.nix                     # mangohud + protonup-qt (home-часть, флаг features.gaming)

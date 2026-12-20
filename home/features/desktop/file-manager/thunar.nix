@@ -67,7 +67,7 @@ in
   # Xfce helpers: terminal из настроек системы, а не exo-open по умолчанию.
   xdg.configFile."xfce4/helpers.rc".text = ''
     FileManager=thunar
-    TerminalEmulator=alacritty
+    TerminalEmulator=kitty
     WebBrowser=firefox
   '';
 

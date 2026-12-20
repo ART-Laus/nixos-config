@@ -257,6 +257,11 @@ function M.mark(ctrl, state)
   marks.mark(ctrl, state, "*")
 end
 
+--- Visual mark: one Space marks/unmarks the whole selection.
+function M.mark_visual(ctrl, state)
+  marks.toggle_visual(ctrl, state)
+end
+
 function M.unmark(ctrl, state)
   marks.unmark(ctrl, state)
 end
@@ -314,7 +319,27 @@ function M.copy(ctrl, state)
     prompt_input("Copy " .. src.name .. " to: ", { default = src.path, completion = "file" }, function(raw)
       local dst = resolve_input_path(state.dir, raw)
       if not dst then return end
-      if fs.is_dir(dst) then dst = fs.join(dst, src.name) end
+      local raw_trimmed = trim(raw)
+      local dst_is_dir_target = (raw_trimmed:sub(-1) == "/") or (fs.exists(dst) and fs.is_dir(dst))
+      if dst_is_dir_target then
+        if not fs.exists(dst) then
+          local ok_mk, err_mk = fs.mkdir_p(dst)
+          if not ok_mk then
+            notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+            return
+          end
+        end
+        dst = fs.join(dst, src.name)
+      else
+        local parent = vim.fs.dirname(dst)
+        if parent and not fs.exists(parent) then
+          local ok_mk, err_mk = fs.mkdir_p(parent)
+          if not ok_mk then
+            notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+            return
+          end
+        end
+      end
       with_copy_overwrite(src.path, dst, function(final)
         ctrl.refresh(state.buf, vim.fs.basename(final))
         notify("Скопировано: " .. final)
@@ -325,8 +350,16 @@ function M.copy(ctrl, state)
 
   prompt_input("Copy " .. #targets .. " items to dir: ", { default = state.dir .. "/", completion = "dir" }, function(raw)
     local dst_dir = resolve_input_path(state.dir, raw)
-    if not dst_dir or not fs.is_dir(dst_dir) then
-      notify("Целевой каталог не существует: " .. tostring(dst_dir), vim.log.levels.ERROR)
+    if not dst_dir then return end
+    if not fs.exists(dst_dir) then
+      local ok_mk, err_mk = fs.mkdir_p(dst_dir)
+      if not ok_mk then
+        notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+        return
+      end
+    end
+    if not fs.is_dir(dst_dir) then
+      notify("Цель не является каталогом: " .. tostring(dst_dir), vim.log.levels.ERROR)
       return
     end
     local i, copied = 1, 0
@@ -396,7 +429,27 @@ function M.rename(ctrl, state)
     prompt_input("Rename/Move " .. src.name .. " to: ", { default = src.path, completion = "file" }, function(raw)
       local dst = resolve_input_path(state.dir, raw)
       if not dst then return end
-      if fs.is_dir(dst) then dst = fs.join(dst, src.name) end
+      local raw_trimmed = trim(raw)
+      local dst_is_dir_target = (raw_trimmed:sub(-1) == "/") or (fs.exists(dst) and fs.is_dir(dst))
+      if dst_is_dir_target then
+        if not fs.exists(dst) then
+          local ok_mk, err_mk = fs.mkdir_p(dst)
+          if not ok_mk then
+            notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+            return
+          end
+        end
+        dst = fs.join(dst, src.name)
+      else
+        local parent = vim.fs.dirname(dst)
+        if parent and not fs.exists(parent) then
+          local ok_mk, err_mk = fs.mkdir_p(parent)
+          if not ok_mk then
+            notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+            return
+          end
+        end
+      end
       with_move_overwrite(src.path, dst, function(final)
         dstate.on_path_moved(state, src.path, final)
         ctrl.refresh(state.buf, vim.fs.basename(final))
@@ -408,8 +461,16 @@ function M.rename(ctrl, state)
 
   prompt_input("Move " .. #targets .. " items to dir: ", { default = state.dir .. "/", completion = "dir" }, function(raw)
     local dst_dir = resolve_input_path(state.dir, raw)
-    if not dst_dir or not fs.is_dir(dst_dir) then
-      notify("Целевой каталог не существует: " .. tostring(dst_dir), vim.log.levels.ERROR)
+    if not dst_dir then return end
+    if not fs.exists(dst_dir) then
+      local ok_mk, err_mk = fs.mkdir_p(dst_dir)
+      if not ok_mk then
+        notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+        return
+      end
+    end
+    if not fs.is_dir(dst_dir) then
+      notify("Цель не является каталогом: " .. tostring(dst_dir), vim.log.levels.ERROR)
       return
     end
     local i, moved = 1, 0
@@ -447,8 +508,16 @@ function M.move_targets(ctrl, state)
     or ("Move " .. #targets .. " items to dir: ")
   prompt_input(prompt, { default = state.dir .. "/", completion = "dir" }, function(raw)
     local dst_dir = resolve_input_path(state.dir, raw)
-    if not dst_dir or not fs.is_dir(dst_dir) then
-      notify("Целевой каталог не существует: " .. tostring(dst_dir), vim.log.levels.ERROR)
+    if not dst_dir then return end
+    if not fs.exists(dst_dir) then
+      local ok_mk, err_mk = fs.mkdir_p(dst_dir)
+      if not ok_mk then
+        notify("Не удалось создать каталог: " .. tostring(err_mk), vim.log.levels.ERROR)
+        return
+      end
+    end
+    if not fs.is_dir(dst_dir) then
+      notify("Цель не является каталогом: " .. tostring(dst_dir), vim.log.levels.ERROR)
       return
     end
     local i, moved = 1, 0

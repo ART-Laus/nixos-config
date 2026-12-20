@@ -31,18 +31,18 @@ let
     case "$action" in
       terminal)
         dir="$(terminal_dir "$@")"
-        exec ${pkgs.alacritty}/bin/alacritty --working-directory "$dir"
+        exec ${pkgs.kitty}/bin/kitty --directory "$dir"
         ;;
       yazi)
         dir="$(terminal_dir "$@")"
-        exec ${pkgs.alacritty}/bin/alacritty \
-          --working-directory "$dir" \
-          -e ${pkgs.yazi}/bin/yazi "$dir"
+        exec ${pkgs.kitty}/bin/kitty \
+          --directory "$dir" \
+          ${pkgs.yazi}/bin/yazi "$dir"
         ;;
       edit)
         [ "$#" -gt 0 ] || exit 0
-        exec ${pkgs.alacritty}/bin/alacritty \
-          -e ${pkgs.neovim}/bin/nvim -- "$@"
+        exec ${pkgs.kitty}/bin/kitty \
+          ${pkgs.neovim}/bin/nvim -- "$@"
         ;;
       copy-path)
         [ "$#" -gt 0 ] || exit 0
@@ -87,7 +87,7 @@ let
         <submenu>Verdant</submenu>
         <unique-id>verdant-terminal-here</unique-id>
         <command>${actionScript} terminal %d %F</command>
-        <description>Open Alacritty in the selected folder or current directory</description>
+        <description>Open Kitty in the selected folder or current directory</description>
         <range></range>
         <patterns>*</patterns>
         <startup-notify/>
@@ -104,7 +104,7 @@ let
         <submenu>Verdant</submenu>
         <unique-id>verdant-yazi-here</unique-id>
         <command>${actionScript} yazi %d %F</command>
-        <description>Open Yazi in Alacritty at this location</description>
+        <description>Open Yazi in Kitty at this location</description>
         <range></range>
         <patterns>*</patterns>
         <startup-notify/>
@@ -121,7 +121,7 @@ let
         <submenu>Verdant</submenu>
         <unique-id>verdant-neovim-edit</unique-id>
         <command>${actionScript} edit %F</command>
-        <description>Open selected files in Neovim inside Alacritty</description>
+        <description>Open selected files in Neovim inside Kitty</description>
         <range>1-16</range>
         <patterns>*</patterns>
         <startup-notify/>

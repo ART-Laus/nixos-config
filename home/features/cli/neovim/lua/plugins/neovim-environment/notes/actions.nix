@@ -172,6 +172,8 @@ function M.open_link_in_split()
     vim.notify("Notes: no link under cursor", vim.log.levels.INFO)
     return
   end
+  local ok_m, media = pcall(require, "notes.media")
+  if ok_m and media.open_target and media.open_target(link.target) then return end
   local r = links.resolve(link.target, vim.api.nvim_buf_get_name(0))
   if r.type == "url" then
     vim.ui.open(r.url)
@@ -192,6 +194,8 @@ function M.open_link_in_tab()
     vim.notify("Notes: no link under cursor", vim.log.levels.INFO)
     return
   end
+  local ok_m, media = pcall(require, "notes.media")
+  if ok_m and media.open_target and media.open_target(link.target) then return end
   local r = links.resolve(link.target, vim.api.nvim_buf_get_name(0))
   if r.type == "url" then
     vim.ui.open(r.url)

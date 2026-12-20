@@ -1,0 +1,133 @@
+{ config, pkgs, lib, theme, ... }:
+
+let
+  c = theme.colors;
+  sessionsDir = "${config.home.homeDirectory}/.local/share/kitty/sessions";
+in
+
+{
+  programs.kitty = {
+    enable = true;
+
+    settings = {
+      font_family = theme.fonts.mono.name;
+      font_size = 14;
+      background_opacity = "0.85";
+      confirm_os_window_close = 0;
+      scrollback_lines = 50000;
+      enable_audio_bell = false;
+
+      # Kitty is the primary terminal: keep its own shortcuts predictable.
+      kitty_mod = "ctrl+shift";
+      # Keep cursor shape under Kitty's control (shell integration would
+      # force beam at the prompt) while leaving the rest of integration on.
+      shell_integration = "no-rc no-cursor";
+      map_timeout = 2.0;
+      tab_bar_min_tabs = 1;
+      tab_bar_show_new_tab_button = true;
+    };
+
+    extraConfig = ''
+      background ${c.bg}
+      foreground ${c.fg}
+
+      cursor ${c.primary}
+      cursor_text_color ${c.bg}
+
+      selection_background ${c.primary}
+      selection_foreground ${c.bg}
+
+      # Kitty 0.49 color table names (the old black/red/... aliases are gone).
+      color0 ${c.darkGray}
+      color1 ${c.error}
+      color2 ${c.success}
+      color3 ${c.warning}
+      color4 ${c.blue}
+      color5 ${c.pink}
+      color6 ${c.cyan}
+      color7 ${c.fg}
+
+      color8 ${c.darkGrayBright}
+      color9 ${c.error}
+      color10 ${c.success}
+      color11 ${c.warning}
+      color12 ${c.blue}
+      color13 ${c.pink}
+      color14 ${c.cyan}
+      color15 ${c.fg}
+
+      # Kitty 0.49 "fancy cursor": animated blink + GPU cursor trail.
+      cursor_shape block
+      cursor_shape_unfocused hollow
+      cursor_blink_interval 0.6 ease-in-out
+      cursor_stop_blinking_after 15.0
+      cursor_trail 1
+      cursor_trail_decay 0.08 0.25
+      cursor_trail_start_threshold 2
+      cursor_trail_color ${c.primary}
+      custom_shaders cursor-trail-blaze
+
+      # ---------------------------------------------------------------------
+      # Leader: Ctrl+Alt+Space (Alt+T as fallback). One key after the leader
+      # runs the action and exits the mode. Unknown keys pass through to apps.
+      # ---------------------------------------------------------------------
+      map --new-mode cmd --on-action end --on-unknown passthrough_and_end ctrl+alt+space
+      map --new-mode cmd --on-action end --on-unknown passthrough_and_end alt+t
+
+      # Tabs / windows -- *_with_cwd also makes new windows join the active
+      # kitty session (kitty's built-in multiplexer).
+      map --mode cmd t new_tab_with_cwd
+      map --mode cmd n new_window_with_cwd
+      map --mode cmd shift+n new_os_window_with_cwd
+      map --mode cmd tab next_window
+      map --mode cmd shift+tab previous_window
+      map --mode cmd [ previous_tab
+      map --mode cmd ] next_tab
+
+      # Resize the current window in the layout, or the OS window itself.
+      map --mode cmd h resize_window narrower
+      map --mode cmd l resize_window wider
+      map --mode cmd j resize_window shorter
+      map --mode cmd k resize_window taller
+      map --mode cmd r start_resizing_window
+      map --mode cmd f toggle_fullscreen
+      map --mode cmd shift+f toggle_maximized
+
+      # Sessions / multiplexer-style project switching.
+      map --mode cmd s goto_session
+      map --mode cmd shift+s goto_session ${sessionsDir}
+      map --mode cmd 1 goto_session ${sessionsDir}/notes.kitty-session
+      map --mode cmd 2 goto_session ${sessionsDir}/nixos.kitty-session
+      map --mode cmd 3 goto_session ${sessionsDir}/scratch.kitty-session
+      map --mode cmd 0 goto_session -1
+      map --mode cmd q close_session
+      map --mode cmd w save_as_session --base-dir ${sessionsDir} --save-only .
+
+      map --mode cmd esc pop_keyboard_mode
+    '';
+  };
+
+  # Ready-made sessions for leader + s / 1,2,3. Kitty saves the rest at
+  # leader + w without ever touching the notes vault source of truth.
+  xdg.dataFile."kitty/sessions/notes.kitty-session".text = ''
+    layout tall
+    cd ${config.home.homeDirectory}/Documents/ALN
+    launch --title "Notes" ${pkgs.neovim}/bin/nvim
+    launch --title "shell" ${pkgs.zsh}/bin/zsh
+  '';
+
+  xdg.dataFile."kitty/sessions/nixos.kitty-session".text = ''
+    layout tall
+    cd ${config.home.homeDirectory}/nixos-config
+    launch --title "NixOS" ${pkgs.neovim}/bin/nvim
+    launch --title "shell" ${pkgs.zsh}/bin/zsh
+  '';
+
+  xdg.dataFile."kitty/sessions/scratch.kitty-session".text = ''
+    layout horizontal
+    cd ${config.home.homeDirectory}
+    launch --title "shell" ${pkgs.zsh}/bin/zsh
+    launch --title "shell" ${pkgs.zsh}/bin/zsh
+  '';
+
+}

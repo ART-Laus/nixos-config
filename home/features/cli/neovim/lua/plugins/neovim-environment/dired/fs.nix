@@ -55,6 +55,23 @@ function M.is_dir(path)
   return ok and st ~= nil and st.type == "directory"
 end
 
+function M.mkdir_p(path)
+  if not path or path == "" then
+    return false, "пустой путь"
+  end
+  local ok = pcall(vim.fn.mkdir, path, "p")
+  if ok and M.is_dir(path) then
+    return true
+  end
+  -- Fallback for odd edge cases.
+  local res = M.run({ "${pkgs.coreutils}/bin/mkdir", "-p", path })
+  local err = M.failure(res)
+  if err then
+    return false, err
+  end
+  return true
+end
+
 function M.format_mode(mode)
   if not mode then
     return "??????????"

@@ -66,7 +66,7 @@
 ### Что система ставит (сводно)
 
 - **Вход в систему:** greetd + tuigreet (не SDDM/GDM)
-- **Терминалы:** alacritty (основной), kitty
+- **Терминалы:** kitty (основной и единственный)
 - **Оболочка:** zsh + oh-my-zsh + starship + zoxide + fzf
 - **Редактор:** Neovim с lazy.nvim (ставится Home Manager, плагины подтягиваются при первом запуске)
 - **Браузер:** Firefox + перенесённый с Windows профиль (тема, все `.xpi`, скрипты Tampermonkey,
@@ -1168,7 +1168,7 @@ upg    # = sudo nixos-rebuild switch --impure --upgrade --flake ~/nixos-config
 5. Перезапускает изменившиеся сервисы.
 
 Home Manager на этом шаге **перезапишет** всё, что он считает своим:
-`.zshrc`, `.config/nvim/`, `.config/rofi/`, `.config/gtk-3.0/`, `.config/alacritty/`,
+`.zshrc`, `.config/nvim/`, `.config/rofi/`, `.config/gtk-3.0/`, `.config/kitty/`,
 `.config/hypr/`, `.gitconfig`, `.config/orpheus/*`. Текущие (неуправляемые) версии
 на диске будут заменены или переименованы в бэкап. Поэтому и делается бэкап
 до установки.
@@ -1192,7 +1192,7 @@ home-manager switch --flake ~/nixos-config#artlaus
 journalctl -u home-manager-artlaus.service -b --no-pager | tail -50
 
 # убрать проблемные файлы
-rm -rf ~/.config/nvim ~/.config/hypr ~/.config/alacritty ~/.config/rofi
+rm -rf ~/.config/nvim ~/.config/hypr ~/.config/kitty ~/.config/rofi
 # (только если на них нет ручных правок, которые жалко)
 
 sudo nixos-rebuild switch --flake ~/nixos-config#newbox --impure
@@ -1225,7 +1225,7 @@ sudo reboot
 2. systemd → PipeWire, NetworkManager, greetd
 3. **greetd + tuigreet** — терминальный экран входа с часами (`--time`)
 4. Вводишь имя и пароль → запускается **Hyprland**
-6. Открываешь alacritty — стартует zsh со starship
+6. Открываешь kitty — стартует zsh со starship
 
 ### 11.2 Если Hyprland не запустился
 
@@ -1260,7 +1260,7 @@ command = "export PATH=$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; 
 
 ### 11.3 Проверка после входа
 
-Открой alacritty (`SUPER+Return` или из лаунчера) и прогони:
+Открой kitty (`SUPER+Return` или из лаунчера) и прогони:
 
 ```bash
 # Инфраструктура
@@ -1274,7 +1274,7 @@ journalctl -b --no-pager | grep -i error | head -30
 # Home Manager
 ls ~/.config/nvim/lua/                 # конфиг Neovim на месте
 nvim --version | head -3
-cat ~/.config/alacritty/alacritty.toml >/dev/null && echo "alacritty config OK"
+cat ~/.config/kitty/kitty.conf >/dev/null && echo "kitty config OK"
 
 # Графика и звук
 echo $XDG_SESSION_TYPE                # ожидается wayland
@@ -1680,7 +1680,7 @@ Leader — **Super** (Meta/Windows). Источник: `home/features/desktop/co
 | Клавиши | Действие |
 |---|---|
 | `SUPER + Space` | rofi (лаунчер приложений) |
-| `SUPER + Return` | alacritty |
+| `SUPER + Return` | kitty |
 | `SUPER + B` | Firefox |
 | `SUPER + T` | AyuGram (Telegram) |
 | `SUPER + E` | Thunar (файловый менеджер) |
@@ -1787,7 +1787,7 @@ home/                           отвечает за ПОЛЬЗОВАТЕЛЯ
   default.nix                   подключает все features/*, задаёт username/homeDirectory/stateVersion
   gtk-qt.nix                    GTK3/4 + qt6ct + kvantum + Papirus + Bibata
   features/
-    cli/                        zsh+starship, alacritty+kitty, git+lfs+delta, yazi, tmux, neovim,
+    cli/                        zsh+starship, kitty, git+lfs+delta, yazi, tmux, neovim,
                                 neofetch, tools (46 discovery-инструментов)
                                 browsers, firefox/, apps, orpheus
     development/                python+pyright+ruff, nixd, rust-analyzer, gopls, LSP для TS,

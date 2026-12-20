@@ -24,15 +24,19 @@ M.search = search
 local states = {}
 local last_cursor = {}
 
-local function map_keys(buf, keys, fn)
+local function map_keys(buf, keys, fn, modes)
+  if keys == nil then return end
   local list = type(keys) == "table" and keys or { keys }
+  modes = modes or { "n" }
   for _, lhs in ipairs(list) do
-    vim.keymap.set("n", lhs, fn, {
-      buffer = buf,
-      -- Одиночный пробел ставит отметку, длинные <leader>… остаются доступны.
-      nowait = vim.keycode(lhs) ~= vim.g.mapleader,
-      silent = true,
-    })
+    for _, mode in ipairs(modes) do
+      vim.keymap.set(mode, lhs, fn, {
+        buffer = buf,
+        -- Одиночный пробел ставит отметку, длинные <leader>… остаются доступны.
+        nowait = mode == "n" and vim.keycode(lhs) ~= vim.g.mapleader,
+        silent = true,
+      })
+    end
   end
 end
 
@@ -59,7 +63,8 @@ local function bind_buffer_keymaps(buf)
   map_keys(buf, km.toggle_hidden, with_state(actions.toggle_hidden))
   map_keys(buf, km.cycle_sort, with_state(actions.cycle_sort))
 
-  map_keys(buf, km.mark, with_state(actions.mark))
+  map_keys(buf, km.mark, with_state(actions.mark), { "n" })
+  map_keys(buf, km.mark, with_state(actions.mark_visual), { "x" })
   map_keys(buf, km.unmark, with_state(actions.unmark))
   map_keys(buf, km.unmark_all, with_state(actions.unmark_all))
   map_keys(buf, km.flag_delete, with_state(actions.flag_delete))

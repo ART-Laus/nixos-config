@@ -4,6 +4,7 @@ let
   toRgba = hex: "rgba(${builtins.substring 1 2 hex}${builtins.substring 3 2 hex}${builtins.substring 5 2 hex}ff)";
   c = theme.colors;
   orbisHub = import ../bar/orbis-hub { inherit config pkgs lib; };
+  kittyBin = "${pkgs.kitty}/bin/kitty";
   hyprexpo = pkgs.callPackage "${pkgs.fetchFromGitHub {
     owner = "sandwichfarm";
     repo = "hyprexpo";
@@ -120,7 +121,7 @@ in
       # Absolute store path: the bind works even before the user profile is
       # refreshed, and always points at the generation built with this config.
       bind = $mainMod, code:49, exec, ${orbisHub.open}/bin/orbis-hub-open
-      bind = $mainMod, Return, exec, alacritty
+      bind = $mainMod, Return, exec, ${kittyBin} --single-instance
       bind = $mainMod, code:56, exec, firefox
       bind = $mainMod, code:28, exec, AyuGram
       bind = $mainMod, code:26, exec, thunar
@@ -141,7 +142,7 @@ in
       # Vocalinux: toggle voice dictation (local, whisper.cpp). Replaces old calc bind.
       bind = $mainMod, code:53, exec, vocalinux --toggle
       bind = $mainMod SHIFT, code:53, exec, qalculate-gtk
-      bind = $mainMod, code:29, exec, alacritty -e yazi
+      bind = $mainMod, code:29, exec, ${kittyBin} --single-instance ${pkgs.yazi}/bin/yazi
       bind = , Print, exec, screenshot-save gui
       bind = SHIFT, Print, exec, screenshot-save full
       bind = $mainMod, code:43, movefocus, l

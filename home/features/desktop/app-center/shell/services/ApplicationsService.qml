@@ -113,7 +113,7 @@ QtObject {
         var command = entry.command || [];
         if (entry.runInTerminal && command.length > 0) {
             Quickshell.execDetached({
-                command: ["alacritty", "-e"].concat(command),
+                command: ["kitty", "--single-instance"].concat(command),
                 workingDirectory: entry.workingDirectory || ""
             });
         } else {

@@ -237,7 +237,8 @@ local function open(buf,a)
       if pos and pos[1]==row and pos[2]==col then return visual.hide() end
     end
     visual.show(buf,row,col,path,'image')
-    visual.visible().target=a.target
+    local shown=visual.visible()
+    if shown then shown.target=a.target end
     return
   end
   if not player then
@@ -250,8 +251,33 @@ local function open(buf,a)
   end
   detach()
   active={buf=buf,target=a.target,id=api.nvim_buf_set_extmark(buf,ns,row,col,{})}
-  if a.kind=='video' then visual.show(buf,row,col,path,a.kind); visual.visible().target=a.target end
+  if a.kind=='video' then
+    visual.show(buf,row,col,path,a.kind)
+    local shown=visual.visible()
+    if shown then shown.target=a.target end
+  end
   player:play(path,a.kind)
+end
+
+function M.open_target(target)
+  local buf = api.nvim_get_current_buf()
+  if not note(buf) then return false end
+  local cleaned = clean(target)
+  if not M.kind_of(cleaned) then return false end
+  local row, col = unpack(api.nvim_win_get_cursor(0))
+  local at_cursor = M.at(M.parse_lines({ api.nvim_get_current_line() }), 0, col)
+  if at_cursor and at_cursor.target == cleaned then
+    at_cursor.line = row
+    open(buf, at_cursor)
+    return true
+  end
+  for _, a in ipairs(M.scan(buf)) do
+    if a.target == cleaned then
+      open(buf, a)
+      return true
+    end
+  end
+  return false
 end
 
 -- Parse only the cursor line on ordinary follow, not a whole chat export.
@@ -288,7 +314,8 @@ local function restore()
     local p=api.nvim_buf_get_extmark_by_id(active.buf,ns,active.id,{})
     if #p==0 then return end
     visual.show(active.buf,p[1],p[2],M.state().path,'video')
-    visual.visible().target=active.target
+    local shown=visual.visible()
+    if shown then shown.target=active.target end
     if last_frame then visual.video(M.state().path,last_frame) end
   else M.follow() end
 end
@@ -329,7 +356,7 @@ function M.setup()
     end
   end)
   on('VimLeavePre',function()
-    detach(); visual.hide()
+    detach(); visual.hide(); visual.cleanup()
     if player then player:close(); player=nil end
   end)
 end
