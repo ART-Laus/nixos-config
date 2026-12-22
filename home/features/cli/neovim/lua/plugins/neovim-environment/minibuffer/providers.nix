@@ -195,6 +195,7 @@ local ORDER = {
   "colors",
   "zoxide",
   "clipboard",
+  "git",
 }
 
 function M.names()
@@ -1164,6 +1165,56 @@ P.zoxide = {
       end)
     end)
     if state.track_job then state.track_job(job, true) end
+  end,
+}
+
+-- ── Git (Magit-like status) ─────────────────────────────────────────────
+
+P.git = {
+  title = "Git",
+  action = function(state, entry)
+    local action = entry.data and entry.data.action
+    if action == "status" then
+      vim.schedule(function()
+        local ok, git = pcall(require, "git")
+        if ok and git and git.open then git.open() end
+      end)
+    elseif action == "log" then
+      vim.schedule(function()
+        local ok, git = pcall(require, "git")
+        if ok and git and git.open then
+          git.open()
+          local st = git.get_state()
+          if st then require("git.actions").log(git, st) end
+        end
+      end)
+    elseif action == "branches" then
+      vim.schedule(function()
+        local ok, git = pcall(require, "git")
+        if ok and git and git.open then
+          git.open()
+          local st = git.get_state()
+          if st then require("git.actions").branch(git, st) end
+        end
+      end)
+    elseif action == "stash" then
+      vim.schedule(function()
+        local ok, git = pcall(require, "git")
+        if ok and git and git.open then
+          git.open()
+          local st = git.get_state()
+          if st then require("git.actions").stash(git, st) end
+        end
+      end)
+    end
+  end,
+  load = function(_, done)
+    done({
+      { value = "status", display = "Git status (Magit-like)", data = { action = "status" } },
+      { value = "log", display = "Git log", data = { action = "log" } },
+      { value = "branches", display = "Git branches / checkout", data = { action = "branches" } },
+      { value = "stash", display = "Git stash", data = { action = "stash" } },
+    })
   end,
 }
 
